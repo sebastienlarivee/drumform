@@ -81,6 +81,10 @@
       </symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18" /></symbol>
       <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6" /></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8-1M12 14v3" />
+      </symbol>
       <symbol id="i-lock" viewBox="0 0 24 24">
         <rect x="5" y="10" width="14" height="11" rx="2" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
@@ -224,7 +228,7 @@
               id="new"
               class="primary"
               data-icon="dice"
-              data-help="Roll a new seed with this prompt and your edits. The current sound stays in Takes."
+              data-help="Roll a new seed. Only locked knobs carry over. Keep the current prompt, tuning and settings."
             >
               New take
             </button>
@@ -409,14 +413,18 @@
                 Fine edits
               </button>
               <div class="fill"></div>
+              <button class="quiet compact" id="release-locks" hidden aria-label="Release individual locks">
+                <span></span>
+                <svg class="ico" aria-hidden="true"><use href="#i-close" /></svg>
+              </button>
               <button
                 class="quiet compact"
                 id="lock"
                 aria-pressed="false"
                 data-icon="lock"
-                data-help="Hold all eleven model targets across prompts and new seeds. Width and Fine edits are separate."
+                data-help="Lock this bank across new takes. You can still edit a locked knob."
               >
-                Freeze knobs
+                <span>Freeze knobs</span>
               </button>
               <button
                 class="quiet compact"
@@ -671,7 +679,7 @@
         <h3>Find a hit</h3>
         <p>
           Pick an instrument and describe the sound. Try a short phrase or choose an idea. New take rolls the
-          seed and keeps the prompt and manual targets. Click a take to return to it.
+          seed and keeps your prompt, tuning and locked knobs. Click a take to return to it.
         </p>
         <h3>Shape it</h3>
         <p>
@@ -680,8 +688,8 @@
         </p>
         <p>
           Drag a dial up or down. Hold Shift for small steps, click a number to type or double-click the dial
-          to reset. A blue value marks a manual edit. Freeze knobs holds the model targets across seeds. Fine
-          edits adjust the rendered hit.
+          to reset. A blue value is an edit on this take. Click the padlock beside a dial to keep that value
+          on the next take. Freeze knobs locks the Sound bank. Fine edits adjust the rendered hit.
         </p>
         <p>
           Hover Attack, Body or Decay to see the level curve. Dots show when 10%, 50% and 95% of energy have

@@ -47,7 +47,7 @@ Run `uv run --locked drumform studio --open` for CPU, or use the CUDA group abov
 uv run --locked --no-default-groups --group cu126 drumform studio --open
 ```
 
-Pick a drum, enter a prompt and press Space to audition it. Drag knobs to shape the same seed. **New take** rolls a different seed. **Star** a version to protect it in the local take history. [Studio controls and shortcuts](docs/studio.md) cover Live mode, the level curve, A/B comparison, fine edits and recall. The [optional desktop window](desktop/README.md) supports dragging a WAV onto a DAW or into a folder.
+Pick a drum, enter a prompt and press Space to audition it. Drag knobs to shape the same seed. **New take** rolls a different seed and gives unlocked knobs a fresh start. Use a dial’s padlock or **Freeze knobs** to carry values across takes. **Star** a version to protect it in the local take history. [Studio controls and shortcuts](docs/studio.md) cover Live mode, the level curve, A/B comparison, fine edits and recall. The [optional desktop window](desktop/README.md) supports dragging a WAV onto a DAW or into a folder.
 
 ## Play with the result
 

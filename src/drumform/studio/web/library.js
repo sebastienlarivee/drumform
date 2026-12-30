@@ -92,11 +92,19 @@ export class Library {
         if (data && this.memory.get(item.id) === data) this.memory.delete(item.id)
       }
       tx.onabort = () => this.unavailable()
+      // Submit this batch now, even if the window closes on the next click.
+      tx.commit?.()
     } catch {
       this.unavailable()
     }
   }
-  put(id, hit, mini) {
+  updateLocks(id, locks) {
+    const item = this.find(id)
+    if (!item || JSON.stringify(item.locks) === JSON.stringify(locks)) return
+    item.locks = locks
+    this.write(item, null)
+  }
+  put(id, hit, mini, locks) {
     const prev = this.find(id)
     const s = hit.settings
     const serial =
@@ -105,6 +113,7 @@ export class Library {
     const item = {
       id,
       serial,
+      locks,
       kind: s.instrument,
       prompt: s.prompt,
       seed: s.seed,

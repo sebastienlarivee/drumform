@@ -141,6 +141,7 @@ class LocalServer(unittest.TestCase):
             "",
             "studio.js",
             "controls.js",
+            "locks.js",
             "envelope.js",
             "files.js",
             "audio.js",

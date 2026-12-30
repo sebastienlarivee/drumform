@@ -1,4 +1,4 @@
-import { recipe, wavBytes } from './audio.js'
+import { recipe, wavBytes, withLocks } from './audio.js'
 
 export const native = Boolean(globalThis.drumform?.startDrag)
 export function modelKit(model, config) {
@@ -16,17 +16,23 @@ export async function readRecipe(file, config) {
   if (file.size > (isJSON ? 65536 : 32 * 1024 * 1024)) throw Error('Choose a smaller Drumform preset or WAV.')
   const preset = recipe(new Uint8Array(await file.arrayBuffer()), isJSON)
   const kit = modelKit(preset.model, config)
-  return { settings: preset.settings, kit, digest: preset.digest }
+  return { settings: preset.settings, kit, digest: preset.digest, locks: preset.studio?.locks }
 }
 
-function fileFor(hit, embed, preset = false) {
+function fileFor(hit, embed, locks, preset = false) {
   const { instrument, seed } = hit.settings
   const name = `Drumform-${instrument}-${seed}-${hit.digest.slice(0, 8)}`
   if (preset) {
-    const value = JSON.stringify(recipe(hit.bytes), null, 2) + '\n'
+    const settings = recipe(hit.bytes)
+    settings.studio = { locks }
+    const value = JSON.stringify(settings, null, 2) + '\n'
     return { bytes: new TextEncoder().encode(value), name: name + '.json', type: 'application/json' }
   }
-  return { bytes: wavBytes(hit.bytes, embed), name: name + '.wav', type: 'audio/wav' }
+  return {
+    bytes: embed ? withLocks(hit.bytes, locks) : wavBytes(hit.bytes, false),
+    name: name + '.wav',
+    type: 'audio/wav',
+  }
 }
 
 function browserURL({ name, bytes, type }) {
@@ -36,8 +42,8 @@ function browserURL({ name, bytes, type }) {
   return { file, url }
 }
 
-export async function save(hit, embed, preset) {
-  const data = fileFor(hit, embed, preset)
+export async function save(hit, embed, preset, locks) {
+  const data = fileFor(hit, embed, locks, preset)
   if (native) {
     const result = await window.drumform.save(data.name, data.bytes)
     if (result?.error) throw Error(result.error)
@@ -52,8 +58,8 @@ export async function save(hit, embed, preset) {
   return true
 }
 
-export function drag(event, hit, embed) {
-  const data = fileFor(hit, embed)
+export function drag(event, hit, embed, locks) {
+  const data = fileFor(hit, embed, locks)
   if (native) {
     event.preventDefault()
     window.drumform.startDrag(data.name, data.bytes)

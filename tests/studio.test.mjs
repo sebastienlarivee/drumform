@@ -4,10 +4,18 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { recipe, wavBytes } from '../src/drumform/studio/web/audio.js'
+import { recipe, wavBytes, withLocks } from '../src/drumform/studio/web/audio.js'
 import { changeControl, specification } from '../src/drumform/studio/web/controls.js'
 import { analyze, layout, targetSeconds } from '../src/drumform/studio/web/envelope.js'
 import { modelKit } from '../src/drumform/studio/web/files.js'
+import {
+  editPrompt,
+  flipLocks,
+  nextSettings,
+  readLocks,
+  soundKeys,
+  fineKeys,
+} from '../src/drumform/studio/web/locks.js'
 import { prune } from '../src/drumform/studio/web/library.js'
 import { RenderQueue } from '../src/drumform/studio/web/queue.js'
 import files from '../desktop/files.cjs'
@@ -125,6 +133,82 @@ const proposal = {
   inputs: { attack: 0, body: 0, decay: 0, pitch: 0 },
   peak: [6, 0.5],
 }
+
+test('manual edits belong to this seed until the player locks a dial', () => {
+  const settings = {
+    ...request(),
+    seed: 7,
+    prompt: 'dry',
+    semitones: 3,
+    knobs: { body: 1.25, bass: -1 },
+    width: 0,
+    timing: { attack: 40 },
+    tone: { bass: 1, air: -2 },
+  }
+  const scene = { settings, proposal, locks: readLocks(null, settings) }
+  const fresh = nextSettings(scene, 8, 0.055)
+  assert.deepEqual(fresh, { ...request(), seed: 8, prompt: 'dry', semitones: 3 })
+  scene.locks = readLocks({ sound: ['width', 'body', 'pitch'], fine: ['air'] })
+  const held = nextSettings(scene, 9, 0.055)
+  assert.deepEqual(held.knobs, { body: 1.25, pitch: 0 })
+  assert.deepEqual(held.tone, { air: -2 })
+  assert.deepEqual(held.timing, {})
+  assert.equal(held.width, 0)
+  assert.equal(settings.knobs.bass, -1)
+  settings.knobs.body = -0.2
+  assert.equal(nextSettings(scene, 10, 0.055).knobs.body, -0.2)
+  settings.hz = 72
+  const hz = nextSettings(scene, 11, 0.055)
+  assert.equal(hz.hz, 72)
+  assert(!('pitch' in hz.knobs))
+  scene.locks = flipLocks(scene.locks, false, 'pitch')
+  assert.equal(nextSettings(scene, 12, 0.055).hz, null)
+})
+
+test('freeze, release one dial and unlock are independent choices in each bank', () => {
+  const inputs = Object.fromEntries(soundKeys.filter((k) => k !== 'width').map((k, i) => [k, i / 10]))
+  const settings = { ...request(), knobs: { bass: 2 }, width: 0.21 }
+  const scene = { settings, proposal: { inputs }, locks: flipLocks(readLocks(), false) }
+  assert.deepEqual(scene.locks.sound, soundKeys)
+  const phrase = structuredClone(settings)
+  editPrompt(scene, phrase)
+  assert.deepEqual(phrase.frozen, { ...inputs, bass: 2 })
+  assert.equal(settings.frozen, null)
+  const kept = nextSettings(scene, 17, 0.055)
+  assert.deepEqual(kept.frozen, phrase.frozen)
+  assert.deepEqual(kept.knobs, {})
+  assert.equal(kept.width, 0.21)
+  assert.deepEqual(readLocks(null, kept).sound, soundKeys)
+  assert.deepEqual(readLocks({ sound: [] }, kept).sound, [])
+  scene.settings = kept
+  scene.locks = flipLocks(flipLocks(scene.locks, true), false, 'body')
+  const partial = nextSettings(scene, 18, 0.055)
+  assert.equal(partial.frozen, null)
+  assert(!('body' in partial.knobs))
+  assert.equal(partial.knobs.bass, 2)
+  assert.equal(Object.keys(partial.knobs).length, 10)
+  assert.deepEqual(scene.locks.fine, fineKeys)
+  scene.locks = flipLocks(flipLocks(scene.locks, false), false)
+  const free = nextSettings(scene, 19, 0.055)
+  assert.deepEqual(free.knobs, {})
+  assert.equal(free.width, 0.055)
+  assert.equal(free.frozen, null)
+  assert.deepEqual(scene.locks.fine, fineKeys)
+})
+
+test('locks round trip without touching any audio or trusting arbitrary control names', () => {
+  const { wave, raw } = makeWave()
+  const locks = readLocks({ sound: ['unknown', 'bass', 'bass', '__proto__'], fine: ['air', 'width'] })
+  assert.deepEqual(locks, { sound: ['bass'], fine: ['air'] })
+  const tagged = withLocks(wave, locks)
+  assert.deepEqual(recipe(tagged), { ...preset, studio: { locks } })
+  assert.deepEqual(wavBytes(tagged, false), raw)
+  const cleared = withLocks(tagged, readLocks())
+  assert.deepEqual(recipe(cleared).studio.locks, readLocks())
+  assert.deepEqual(wavBytes(cleared, false), raw)
+  assert.deepEqual(recipe(wave), preset)
+  assert.deepEqual(readLocks({ sound: 'air', fine: { attack: true } }), readLocks())
+})
 
 test('manual times stay ordered across normal, frozen and reset operations', () => {
   const state = request()

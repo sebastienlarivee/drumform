@@ -68,6 +68,27 @@ export function recipe(bytes, isJSON = false) {
   throw Error('Expected a Drumform v1 preset.')
 }
 
+// A lock changes the next roll without changing today's audio. Rewrite only
+// the final recipe chunk so saves and native drags can carry that choice.
+export function withLocks(bytes, locks) {
+  if (!locks) return bytes
+  const preset = recipe(bytes)
+  if (!preset.settings.frozen && !preset.studio?.locks && !locks.sound.length && !locks.fine.length)
+    return bytes
+  preset.studio = { ...preset.studio, locks }
+  const payload = new TextEncoder().encode(JSON.stringify(preset))
+  if (payload.length > 65536) throw Error('This preset is too large.')
+  const raw = wavBytes(bytes, false)
+  const dest = new Uint8Array(raw.length + 8 + payload.length + (payload.length % 2))
+  dest.set(raw)
+  const view = new DataView(dest.buffer)
+  view.setUint32(4, dest.length - 8, true)
+  dest.set([68, 70, 82, 77], raw.length) // DFRM
+  view.setUint32(raw.length + 4, payload.length, true)
+  dest.set(payload, raw.length + 8)
+  return dest
+}
+
 export function decode(bytes, origin = 0) {
   const parts = chunks(bytes)
   const fmt = parts.get('fmt ')

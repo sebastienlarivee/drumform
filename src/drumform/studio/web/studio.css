@@ -726,6 +726,54 @@ button.round:enabled:hover {
   min-height: 0;
   gap: clamp(0px, 0.32vh, 5px);
 }
+.dial-caption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dial-lock {
+  width: 23px;
+  height: 22px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(100% + 1px);
+  color: #8a929f;
+  border-radius: 5px;
+}
+.dial-lock .ico {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.95;
+}
+.dial-lock[aria-pressed='false'] {
+  opacity: 0.53;
+}
+.dial:hover .dial-lock,
+.dial:focus-within .dial-lock {
+  opacity: 1;
+}
+.dial-lock[aria-pressed='true'],
+:is(#release-locks, #lock[aria-pressed='true']) {
+  color: var(--blue);
+}
+.dial-lock[aria-pressed='true'] .ico {
+  fill: var(--tint);
+  stroke-width: 2.3;
+}
+.dial-lock:is(:focus-visible, :hover) {
+  opacity: 1;
+  background: var(--tint);
+  color: var(--blue);
+}
+#release-locks {
+  gap: 3px;
+}
+#release-locks .ico {
+  width: 13px;
+  height: 13px;
+}
 .dial-label {
   font-size: 13px;
   line-height: 1.22;
@@ -1245,6 +1293,15 @@ dt {
   }
 }
 @media (max-width: 800px) {
+  .dial-lock {
+    width: 20px;
+    height: 20px;
+    left: 100%;
+  }
+  .bank-tools .compact {
+    padding-inline: 6px;
+    gap: 4px;
+  }
   :root {
     --pad: 14px;
   }

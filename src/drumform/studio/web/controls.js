@@ -168,7 +168,7 @@ export class DialBank {
         const root = document.createElement('div')
         root.className = 'dial'
         root.dataset.key = name
-        root.innerHTML = `<span class="dial-label"></span>
+        root.innerHTML = `<div class="dial-caption"><span class="dial-label"></span><button class="dial-lock" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-unlock"/></svg></button></div>
           <div class="rotary" role="slider" aria-orientation="vertical" tabindex="0">${dialSVG}</div>
           <label class="reading"><input type="text" inputmode="decimal" autocomplete="off" maxlength="12" spellcheck="false"><span></span></label>`
         const dial = {
@@ -177,6 +177,7 @@ export class DialBank {
           root,
           rotary: root.querySelector('.rotary'),
           label: root.querySelector('.dial-label'),
+          lock: root.querySelector('.dial-lock'),
           reading: root.querySelector('input'),
           unit: root.querySelector('.reading span'),
           needle: root.querySelector('.needle'),
@@ -192,7 +193,7 @@ export class DialBank {
     build('tone', bands, true)
   }
 
-  sync(state, proposal, initialWidth) {
+  sync(state, proposal, initialWidth, locks) {
     for (const dial of this.dials) {
       const { name, fine, root, rotary, label, reading, unit, needle, level } = dial
       const spec = (dial.spec = specification(name, fine, state, proposal, initialWidth))
@@ -207,6 +208,13 @@ export class DialBank {
       }
       const labelText = (fine ? 'Fine ' : '') + spec.title
       reading.setAttribute('aria-label', labelText + ' value')
+      const held = locks[fine ? 'fine' : 'sound'].includes(name)
+      dial.lock.setAttribute('aria-label', 'Lock ' + labelText)
+      dial.lock.setAttribute('aria-pressed', String(held))
+      dial.lock.querySelector('use').setAttribute('href', held ? '#i-lock' : '#i-unlock')
+      dial.lock.dataset.help = held
+        ? labelText + ' stays at your last value on New take. Click to release it.'
+        : 'Lock ' + labelText + ' to carry its value to new takes. You can still edit it.'
       for (const [key, v] of Object.entries({
         label: labelText,
         valuemin: spec.toDisplay(spec.min),
@@ -224,6 +232,7 @@ export class DialBank {
   bind(dial) {
     const { name, fine, root, rotary, reading } = dial
     const actions = this.actions
+    dial.lock.onclick = () => actions.lock(fine, name)
     let drag = null
     const edit = (value, mode) => actions.edit(name, fine, value, mode)
     rotary.onpointerdown = (e) => {

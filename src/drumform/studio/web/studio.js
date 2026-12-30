@@ -2,6 +2,7 @@ import { decode, encode, unpack, Player, Scope, thumbnail } from './audio.js'
 import { changeControl, clamp, DialBank, round, signed } from './controls.js'
 import { landmarks, targetSeconds } from './envelope.js'
 import { bindDrop, drag, modelKit, native, readRecipe, save } from './files.js'
+import { readLocks, flipLocks, freezeModel, nextSettings, editPrompt, soundKeys, fineKeys } from './locks.js'
 import { Library, preferences, remember } from './library.js'
 import { Auditions, RenderQueue } from './queue.js'
 import {
@@ -38,7 +39,7 @@ let seq = 0,
   previewSeq = 0,
   muted = false,
   stars = false,
-  fine = false,
+  fine = !!prefs.fine,
   wantsPlay = false
 let suppressAuto = false
 const cadence = () => (prefs.rate > 0 ? 1000 / prefs.rate : 0)
@@ -92,14 +93,25 @@ function starter(kind) {
   }
 }
 
-function scene(settings, kit = null) {
-  return { id: newId(), settings: copy(settings), kit, dirty: true, back: [], forward: [] }
+function scene(settings, kit = null, locks = null) {
+  return {
+    id: newId(),
+    settings: copy(settings),
+    kit,
+    locks: readLocks(locks, settings),
+    dirty: true,
+    back: [],
+    forward: [],
+  }
 }
 
 function rememberCurrent() {
   if (!current) return
   instruments.set(current.settings.instrument, current)
   if (current.hit) {
+    // A and B can share one unedited hit but have distinct lock choices.
+    // Persist the selection the player will actually reopen.
+    if (clean()) library.updateLocks(current.id, current.locks)
     prefs.current = current.id
     remember(prefs)
   }
@@ -219,7 +231,7 @@ function showStatus() {
       ? 'Apply & play'
       : 'Play'
   $('new').disabled = !current
-  $('lock').disabled = !ready() || (current.dirty && !current.settings.frozen)
+  $('lock').disabled = !ready()
   $('pin').disabled = !exportable && !current?.settings.pin
   $('undo').disabled = !current?.back.length
   $('redo').disabled = !current?.forward.length
@@ -238,7 +250,8 @@ function showStatus() {
 function paint() {
   if (!current) return
   paintSide()
-  const { settings: s, kit, proposal } = current
+  const { settings: s, kit, proposal, locks } = current
+  const frozen = freezeModel(locks)
   const kind = s.instrument
   for (const key in kinds) pressed($('kind-' + key), key === kind)
   if ($('prompt').value !== s.prompt) $('prompt').value = s.prompt
@@ -256,11 +269,11 @@ function paint() {
     if (document.activeElement !== number) number.value = text
     el.setAttribute('aria-valuetext', text)
   }
-  $('suggest').disabled = $('suggest-number').disabled = !!s.frozen
+  $('suggest').disabled = $('suggest-number').disabled = frozen
   $('tune').disabled = $('tune-number').disabled = $('keep').disabled = s.hz != null
   $('keep').checked = s.keep_envelope
   for (const [id, disabled, message] of [
-    ['shape', !!s.frozen, 'Knobs are frozen. Unfreeze them to let the prompt move the starting controls.'],
+    ['shape', frozen, 'Knobs are frozen. Unfreeze them to let the prompt move the starting controls.'],
     ['transposition', s.hz != null, 'Target kick frequency is on. Turn it off in Settings to enable Tune.'],
     [
       'timing-label',
@@ -277,24 +290,47 @@ function paint() {
   pressed($('fine'), fine)
   $('fine').classList.toggle(
     'edited',
-    !!s.pin || Object.keys(s.timing).length + Object.keys(s.tone).length > 0
+    !!locks.fine.length || !!s.pin || Object.keys(s.timing).length + Object.keys(s.tone).length > 0
   )
   $('sound').classList.toggle(
     'edited',
-    !!s.frozen || s.hz != null || s.width !== defaults(kind) || Object.keys(s.knobs).length > 0
+    !!locks.sound.length ||
+      !!s.frozen ||
+      s.hz != null ||
+      s.width !== defaults(kind) ||
+      Object.keys(s.knobs).length > 0
   )
-  $('bank').hidden = $('lock').hidden = fine
+  $('bank').hidden = fine
   $('fine-bank').hidden = $('pin').hidden = !fine
-  pressed($('lock'), s.frozen)
+  const count = (fine ? locks.fine : locks.sound).length
+  const full = count === (fine ? fineKeys : soundKeys).length
+  const key = fine ? 'edits' : 'knobs'
+  pressed($('lock'), full)
+  $('lock').querySelector('span').textContent = (full ? 'Unfreeze ' : 'Freeze ') + key
+  $('lock').dataset.help = full
+    ? 'Release all ' + key + ' in this bank. This take stays as it is.'
+    : 'Carry all ' + key + ' in this bank to new takes. You can still turn them.'
+  $('release-locks').hidden = !count || full
+  $('release-locks').querySelector('span').textContent = count + ' locked'
+  $('release-locks').dataset.help =
+    'Release all individual locks in this bank without changing the current sound.'
+  const held = locks.fine.length + locks.sound.length
+  $('new').dataset.help = held
+    ? 'Roll a new seed with this prompt, tuning and ' +
+      held +
+      ' locked ' +
+      (held === 1 ? 'knob.' : 'knobs.') +
+      ' Other dials start fresh.'
+    : 'Roll a new seed with your prompt and tuning. Dials start fresh unless you lock them.'
   pressed($('pin'), s.pin)
   $('reset').dataset.help = fine
-    ? 'Reset timing and tone and release pinned targets. The generated sound stays the same.'
+    ? 'Reset timing and tone, release these locks and unpin fine targets.'
     : 'Reset Sound knobs and width to the seed and prompt defaults. Releases frozen knobs and kick targeting.'
   $('device').textContent = (kit ? 'Kit · ' : '') + config.device + ' · 44.1 kHz'
   $('device').dataset.help = kit
     ? 'Custom kit active. Open Settings to change it.'
     : 'Drumform v1 · ' + config.device.toUpperCase() + ' · 44.1 kHz, 24-bit WAV'
-  if (proposal) dials.sync(s, proposal, defaults(kind))
+  if (proposal) dials.sync(s, proposal, defaults(kind), locks)
   paintEnvelope()
   $('bank').inert = $('fine-bank').inert = !proposal
   if ($('preferences').open) paintSettings(config, s, kit, clean() ? current.hit : null)
@@ -324,7 +360,7 @@ function commit(hit, sound) {
     current.id = newId()
     current.protect = false
   }
-  library.put(current.id, hit, thumbnail(sound))
+  library.put(current.id, hit, thumbnail(sound), current.locks)
   rememberCurrent()
   setWave(sound)
   paint()
@@ -419,7 +455,8 @@ function select(kind) {
 }
 function newTake(seed = nextSeed()) {
   if (!current || gesture) return
-  const next = scene({ ...current.settings, seed }, current.kit)
+  const request = nextSettings(current, seed, defaults(current.settings.instrument))
+  const next = scene(request, current.kit, current.locks)
   next.proposal = current.proposal
   stars = false
   activate(next)
@@ -427,7 +464,7 @@ function newTake(seed = nextSeed()) {
 
 // Undo captures gestures and completed phrases, not the stream of mouse moves.
 function snapshot() {
-  return { settings: copy(current.settings), kit: current.kit }
+  return { settings: copy(current.settings), kit: current.kit, locks: current.locks }
 }
 function previous(mode) {
   const now = performance.now()
@@ -454,12 +491,18 @@ function refresh(mode) {
   if (prefs.live) schedule('render', true, true, wait)
   else schedule('plan', false, false, Math.max(60, wait))
 }
-function change(edit, mode = 'commit') {
+function change(edit, mode = 'commit', locks = null) {
   if (!current) return
   const next = copy(current.settings)
   edit(next)
-  if (JSON.stringify(next) === JSON.stringify(current.settings)) return
+  if (current.proposal && ['prompt', 'amount', 'suggest'].some((k) => current.settings[k] !== next[k]))
+    editPrompt(current, next)
+  if (JSON.stringify(next) === JSON.stringify(current.settings)) {
+    if (locks) setLocks(locks)
+    return
+  }
   previous(mode)
+  if (locks) current.locks = locks
   current.settings = next
   refresh(mode)
 }
@@ -488,8 +531,14 @@ const dials = new DialBank({
   gesture: begin,
   release: finish,
   notice: notify,
+  lock: (detail, name) => setLocks(flipLocks(current.locks, detail, name)),
   edit: (name, detail, value, mode) =>
     change((s) => {
+      if (!detail && landmarks.includes(name) && !s.frozen) {
+        for (const key of landmarks) {
+          if (key !== name && current.locks.sound.includes(key)) s.knobs[key] ??= current.proposal.inputs[key]
+        }
+      }
       changeControl(s, current.proposal, name, detail, value, defaults(s.instrument))
       if (
         mode === 'commit' &&
@@ -517,6 +566,11 @@ function undo(redo = false) {
   to.push(snapshot())
   const target = from.pop()
   current.group = null
+  if (target.kit === current.kit && JSON.stringify(target.settings) === JSON.stringify(current.settings)) {
+    setLocks(target.locks, false)
+    return
+  }
+  current.locks = target.locks
   current.kit = target.kit
   current.settings = target.settings
   if (
@@ -527,6 +581,7 @@ function undo(redo = false) {
     invalidate()
     current.dirty = current.failure = false
     current.proposal = current.hit.proposal
+    library.updateLocks(current.id, current.locks)
     setWave(current.sound)
     paint()
     if (prefs.live) play()
@@ -546,25 +601,34 @@ function apply() {
   } else render(true)
 }
 
-function reset() {
-  change((s) => {
-    if (fine) {
-      s.timing = {}
-      s.tone = {}
-      s.pin = null
-    } else {
-      s.knobs = {}
-      s.frozen = null
-      s.width = defaults(s.instrument)
-      s.hz = null
-    }
-  })
+function clearBank() {
+  return { ...current.locks, [fine ? 'fine' : 'sound']: [] }
 }
-function toggleFreeze() {
-  change((s) => {
-    // Retain explicit manual targets even after releasing the other values.
-    s.frozen = s.frozen ? null : copy(current.proposal.inputs)
-  })
+function setLocks(locks, record = true) {
+  if (!current || gesture || JSON.stringify(locks) === JSON.stringify(current.locks)) return
+  if (record) previous('locks')
+  current.locks = locks
+  if (clean()) library.updateLocks(current.id, locks)
+  paint()
+  holdHelp(null)
+}
+function reset() {
+  change(
+    (s) => {
+      if (fine) {
+        s.timing = {}
+        s.tone = {}
+        s.pin = null
+      } else {
+        s.knobs = {}
+        s.frozen = null
+        s.width = defaults(s.instrument)
+        s.hz = null
+      }
+    },
+    'commit',
+    clearBank()
+  )
 }
 function togglePin() {
   change((s) => (s.pin = s.pin ? null : copy(current.hit.meta.landmarks)))
@@ -711,7 +775,7 @@ async function recall(item, listen = true) {
   const hit = await library.read(item.id)
   if (token !== seq) return
   const kit = modelKit(hit.model, config)
-  const selected = scene(hit.settings, kit)
+  const selected = scene(hit.settings, kit, item.locks)
   Object.assign(selected, {
     id: item.id,
     hit,
@@ -737,9 +801,9 @@ async function openFile(file) {
     const hit = await api('render', { settings, kit })
     if (token !== seq) return
     const sound = decode(hit.bytes, hit.meta.rate.origin)
-    const restored = scene(hit.settings, kit)
+    const restored = scene(hit.settings, kit, body.locks)
     Object.assign(restored, { hit, sound, proposal: hit.proposal, dirty: false })
-    library.put(restored.id, hit, thumbnail(sound))
+    library.put(restored.id, hit, thumbnail(sound), restored.locks)
     stars = false
     activate(restored)
     if (narrow.matches) showTakes(false)
@@ -762,7 +826,7 @@ async function exportFile(preset = false) {
     return
   }
   try {
-    await save(current.hit, prefs.embed, preset)
+    await save(current.hit, prefs.embed, preset, current.locks)
   } catch (e) {
     notify(e.message)
   }
@@ -803,7 +867,7 @@ function bindFiles() {
       return
     }
     try {
-      drag(e, current.hit, prefs.embed)
+      drag(e, current.hit, prefs.embed, current.locks)
     } catch (error) {
       e.preventDefault()
       notify(error.message)
@@ -940,7 +1004,7 @@ function switchSide(next) {
   reference = previous
   side = next
   if (selected.hit && !library.find(selected.id)) {
-    library.put(selected.id, selected.hit, thumbnail(selected.sound))
+    library.put(selected.id, selected.hit, thumbnail(selected.sound), selected.locks)
   }
   activate(selected, true, true)
 }
@@ -949,7 +1013,7 @@ function bindCompare() {
   on('compare', () => {
     if (!clean()) return
     const { hit, sound, kit, id, proposal } = current
-    reference = Object.assign(scene(hit.settings, kit), {
+    reference = Object.assign(scene(hit.settings, kit, current.locks), {
       id,
       hit,
       sound,
@@ -1046,15 +1110,15 @@ function bind() {
   on('new', () => newTake())
   on('apply', apply)
   on('live', toggleLive)
-  on('sound', () => {
-    fine = false
-    paint()
-  })
-  on('fine', () => {
-    fine = true
-    paint()
-  })
-  on('lock', toggleFreeze)
+  for (const bank of ['sound', 'fine']) {
+    on(bank, () => {
+      fine = prefs.fine = bank === 'fine'
+      remember(prefs)
+      paint()
+    })
+  }
+  on('lock', () => setLocks(flipLocks(current.locks, fine)))
+  on('release-locks', () => setLocks(clearBank()))
   on('pin', togglePin)
   on('reset', reset)
   on('clear-text', () => {
