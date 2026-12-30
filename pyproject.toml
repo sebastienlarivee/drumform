@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drumflow"
+version = "0.1.0.dev0"
+description = "Controllable synthesis of isolated drum hits"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "huggingface-hub>=0.33.2,<2",
+  "numpy>=1.23.5,<3",
+  "scipy>=1.13,<2",
+  "soundfile>=0.13,<1",
+  "soxr>=0.5,<2",
+  "tokenizers>=0.21,<1",
+  "safetensors>=0.5.3,<1",
+  "torch>=2.7,<3",
+  "threadpoolctl>=3.2,<4",
+]
+
+[project.scripts]
+drumflow = "drumflow.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+
+[dependency-groups]
+cpu = ["torch==2.7.0"]
+cu126 = ["torch==2.7.0; sys_platform == 'linux' or sys_platform == 'win32'"]
+
+[tool.uv]
+default-groups = ["cpu"]
+conflicts = [[{ group="cpu" }, { group="cu126" }]]
+constraint-dependencies = [
+  "numpy==1.23.5; python_version < '3.12'",
+  "numpy==1.26.4; python_version >= '3.12'",
+  "scipy==1.15.3",
+  "soundfile==0.13.1",
+  "soxr==0.5.0.post1",
+  "safetensors==0.5.3",
+  "tokenizers==0.21.2",
+  "torch==2.7.0",
+  "threadpoolctl==3.6.0",
+  "huggingface-hub==0.33.2",
+]
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu126", group = "cu126", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+  { index = "pytorch-cpu", group = "cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true

@@ -1,0 +1,5 @@
+include .python-version README.md LICENSE THIRD_PARTY.md uv.lock
+recursive-include docs *.md
+recursive-include examples *.py
+recursive-include training *.py *.md
+recursive-include tests *.py
