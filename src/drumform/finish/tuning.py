@@ -8,7 +8,7 @@ separate. Amount zero is an exact copy of the caller's audio.
 
 from dataclasses import dataclass
 import numpy as np
-from drumflow import RATE, PREROLL
+from drumform import RATE, PREROLL
 
 
 @dataclass(frozen=True)

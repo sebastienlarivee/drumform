@@ -7,10 +7,10 @@ import math
 import torch
 from safetensors.torch import save_file
 
-from drumflow import CLASSES
-from drumflow.core import Core
-from drumflow.learning import encode, objective, read_hit
-from drumflow.weights import MANIFEST_SHA256
+from drumform import CLASSES
+from drumform.core import Core
+from drumform.learning import encode, objective, read_hit
+from drumform.weights import MANIFEST_SHA256
 
 
 def fit(core, instrument, paths, steps, batch, seed):

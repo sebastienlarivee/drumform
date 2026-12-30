@@ -1,4 +1,4 @@
-"""Run the same CLI with python -m drumflow."""
+"""Run the same CLI with python -m drumform."""
 
 from .cli import main
 

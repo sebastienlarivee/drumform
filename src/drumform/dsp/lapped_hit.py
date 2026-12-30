@@ -1,7 +1,7 @@
 """Reversible mono time-frequency coordinates with explicit local power and signed bass."""
 
 import numpy as np
-from drumflow import RATE
+from drumform import RATE
 
 HOP = 128
 T = 256

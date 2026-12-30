@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-from drumflow import PREROLL as P, RATE
+from drumform import PREROLL as P, RATE
 from .lapped_hit import N
 
 # Compare onset energy after isolating the high-frequency component.

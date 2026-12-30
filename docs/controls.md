@@ -1,11 +1,11 @@
-# Playing Drumflow
+# Playing Drumform
 
 Hold the seed to explore one sound. Change the seed to try a different take. A seed is a whole number from 0 through 2147483647. The six instruments are `kick`, `snare`, `clap`, `hat`, `cymbal` and `perc`.
 
 ## Find a starting point
 
 ```python
-from drumflow import Engine, starter
+from drumform import Engine, starter
 
 engine = Engine()
 request = starter("snare")

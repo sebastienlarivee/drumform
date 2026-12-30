@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from drumflow import Engine, starter
+from drumform import Engine, starter
 
 
 def main():

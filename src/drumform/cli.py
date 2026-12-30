@@ -154,8 +154,8 @@ def _request(a):
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="drumflow", description=__doc__)
-    p.add_argument("--version", action="version", version=f"Drumflow {__version__}")
+    p = argparse.ArgumentParser(prog="drumform", description=__doc__)
+    p.add_argument("--version", action="version", version=f"Drumform {__version__}")
     p.add_argument("--model-dir", type=Path, help="Use a local model folder")
     p.add_argument(
         "--offline",

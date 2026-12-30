@@ -45,7 +45,7 @@ def weights(overlap):
 
 def cache_path(member):
     """Only fixed, analytical transforms live here. No audio or controls."""
-    root = os.getenv("DRUMFLOW_BASIS_CACHE")
+    root = os.getenv("DRUMFORM_BASIS_CACHE")
     if root == "off":
         return None
     if not root:
@@ -54,7 +54,7 @@ def cache_path(member):
             if os.name == "nt"
             else os.getenv("XDG_CACHE_HOME")
         )
-        root = Path(base or Path.home() / ".cache") / "drumflow" / "basis"
+        root = Path(base or Path.home() / ".cache") / "drumform" / "basis"
     return Path(root).expanduser() / (member + ".safetensors")
 
 

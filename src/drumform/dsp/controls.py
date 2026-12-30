@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.fft import rfft
 from scipy.signal.windows import hann
-from drumflow import RATE, PREROLL, FRAMES
+from drumform import RATE, PREROLL, FRAMES
 
 
 NAMES = (

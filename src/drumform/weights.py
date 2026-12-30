@@ -68,7 +68,7 @@ def _fetch(release, offline):
         pass
     if offline:
         raise FileNotFoundError(
-            "Incomplete model cache. Connect once or set DRUMFLOW_MODEL_DIR."
+            "Incomplete model cache. Connect once or set DRUMFORM_MODEL_DIR."
         )
     return fetch(False)
 
@@ -76,7 +76,7 @@ def _fetch(release, offline):
 def _check(path, digest, size=None):
     if not path.is_file():
         raise FileNotFoundError(
-            f"Model file missing: {path}. Check DRUMFLOW_MODEL_DIR or download the matching release."
+            f"Model file missing: {path}. Check DRUMFORM_MODEL_DIR or download the matching release."
         )
     if size is not None and path.stat().st_size != size:
         # A ZIP of a Git repository may include pointers instead of LFS data.
@@ -100,14 +100,14 @@ def _check(path, digest, size=None):
 def resolve(folder=None, *, release=None, offline=False):
     """A local override is authoritative, including when the directory is incomplete."""
     release = release or DEFAULT_RELEASE
-    folder = folder or os.getenv("DRUMFLOW_MODEL_DIR") or None
+    folder = folder or os.getenv("DRUMFORM_MODEL_DIR") or None
     if folder is None and release is None:
         # Editable installs and source archives can keep the two repositories
         # side by side. Never search arbitrary parent directories.
         here = Path(__file__).resolve()
         for repo in (here.parents[2], Path.cwd()):
-            model = repo.parent / "drumflow-v1"
-            if (repo / "src/drumflow/weights.py").is_file() and (
+            model = repo.parent / "drumform-v1"
+            if (repo / "src/drumform/weights.py").is_file() and (
                 model / "manifest.json"
             ).is_file():
                 folder = model
@@ -124,7 +124,7 @@ def resolve(folder=None, *, release=None, offline=False):
         root = _fetch(release, offline)
     else:
         raise FileNotFoundError(
-            "No public snapshot is pinned yet. Place drumflow-v1 beside the source repo, set DRUMFLOW_MODEL_DIR or pass --model-dir."
+            "No public snapshot is pinned yet. Place drumform-v1 beside the source repo, set DRUMFORM_MODEL_DIR or pass --model-dir."
         )
     path = root / "manifest.json"
     _check(path, release.digest if release else MANIFEST_SHA256)
@@ -138,7 +138,7 @@ def resolve(folder=None, *, release=None, offline=False):
         or info.get("step") != 64000
         or set(info["files"]) != set(FILES)
     ):
-        raise ValueError("Incompatible Drumflow release.")
+        raise ValueError("Incompatible Drumform release.")
     for name in FILES:
         entry = info["files"][name]
         _check(root / name, entry["sha256"], entry["size"])

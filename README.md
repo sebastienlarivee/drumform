@@ -1,4 +1,4 @@
-# Drumflow
+# Drumform
 
 Synthesize drum one-shots at 44.1 kHz. Choose **kick, snare, clap, hat, cymbal or perc**, type a description, then keep the seed fixed while you sculpt the hit.
 
@@ -9,50 +9,50 @@ The Python package includes the generator, text and control models, attack and c
 Place the two folders side by side. If you cloned the model with Git, make sure Git LFS materialized the weights. A folder containing only LFS pointers cannot run the engine.
 
 ```text
-drumflow/
+drumform/
     pyproject.toml
     uv.lock
     src/
-drumflow-v1/
+drumform-v1/
     manifest.json
     vocabulary.json
     potion/
     weights/
 ```
 
-With [uv](https://docs.astral.sh/uv/) installed, run these commands from `drumflow`. The first run installs the locked CPU environment. The second command creates a new 24-bit WAV and a preset.
+With [uv](https://docs.astral.sh/uv/) installed, run these commands from `drumform`. The first run installs the locked CPU environment. The second command creates a new 24-bit WAV and a preset.
 
 ```sh
-uv run --locked drumflow --offline fetch
-uv run --locked drumflow render snare snare.wav --seed 701 --prompt "short papery snare in a small room" --save-preset snare.json
+uv run --locked drumform --offline fetch
+uv run --locked drumform render snare snare.wav --seed 701 --prompt "short papery snare in a small room" --save-preset snare.json
 ```
 
-The first sound for each instrument takes longer while Drumflow calculates and caches its transform. A single Python process can reuse both the model and the last hit.
+The first sound for each instrument takes longer while Drumform calculates and caches its transform. A single Python process can reuse both the model and the last hit.
 
 **NVIDIA GPU** on Windows or Linux with a driver compatible with CUDA 12.6
 
 ```sh
-uv run --locked --no-default-groups --group cu126 drumflow render hat hat.wav --device cuda --seed 310 --prompt "tight closed hat with a woody tick"
+uv run --locked --no-default-groups --group cu126 drumform render hat hat.wav --device cuda --seed 310 --prompt "tight closed hat with a woody tick"
 ```
 
 Keep the same group flags on subsequent GPU commands. To use a different compatible PyTorch build, install it in a Python 3.11 or 3.12 environment and run `python -m pip install -e .` in that environment. The locked setup uses Python 3.11 by default.
 
-**Other model locations** are supported. Set `DRUMFLOW_MODEL_DIR` or use `drumflow --model-dir /path/to/drumflow-v1 render ...`. The offline flag covers model access. Installing missing Python packages can still require a network connection.
+**Other model locations** are supported. Set `DRUMFORM_MODEL_DIR` or use `drumform --model-dir /path/to/drumform-v1 render ...`. The offline flag covers model access. Installing missing Python packages can still require a network connection.
 
 ## Play with the result
 
 ```sh
-uv run --locked drumflow recall snare.json recalled.wav
-uv run --locked drumflow render snare alternate.wav --seed 701 --freeze-from snare.json --prompt "dusty roomy backbeat" --tone air=2
-uv run --locked drumflow render snare lower.wav --seed 701 --prompt "short papery snare in a small room" --semitones -2 --keep-envelope --timing decay=-15
+uv run --locked drumform recall snare.json recalled.wav
+uv run --locked drumform render snare alternate.wav --seed 701 --freeze-from snare.json --prompt "dusty roomy backbeat" --tone air=2
+uv run --locked drumform render snare lower.wav --seed 701 --prompt "short papery snare in a small room" --semitones -2 --keep-envelope --timing decay=-15
 ```
 
-Outputs always use new paths. To inspect the proposed controls without rendering, run `uv run --locked drumflow plan perc --prompt "woody conga"`.
+Outputs always use new paths. To inspect the proposed controls without rendering, run `uv run --locked drumform plan perc --prompt "woody conga"`.
 
 ## Python
 
 ```python
-from drumflow import Engine, starter
+from drumform import Engine, starter
 
 engine = Engine()
 request = starter("cymbal")
@@ -78,7 +78,7 @@ The same seed fixes the noise sources. Prompt changes can still alter the identi
 - [Training and fine-tuning](training/README.md) includes a small adapter example, the generator architecture and the velocity loss.
 - [Examples](examples/) show how to use one loaded engine.
 
-Run `uv run --locked python -m unittest discover -s tests` for offline tests. Set `DRUMFLOW_MODEL_DIR` to include real renders, control changes and preset replay. The integration tests default to CPU. Set `DRUMFLOW_TEST_DEVICE=cuda` with the CUDA environment to exercise GPU replay.
+Run `uv run --locked python -m unittest discover -s tests` for offline tests. Set `DRUMFORM_MODEL_DIR` to include real renders, control changes and preset replay. The integration tests default to CPU. Set `DRUMFORM_TEST_DEVICE=cuda` with the CUDA environment to exercise GPU replay.
 
 ## License
 

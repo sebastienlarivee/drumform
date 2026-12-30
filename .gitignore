@@ -22,7 +22,7 @@ __pypackages__/
 .cache/
 outputs/
 presets/
-drumflow-v1/
+drumform-v1/
 *.aif
 *.mp3
 *.ogg

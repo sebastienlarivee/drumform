@@ -196,7 +196,7 @@ class Engine:
             or preset.get("format") != 1
             or preset.get("model") != self.model
         ):
-            raise ValueError("Preset requires a matching Drumflow model")
+            raise ValueError("Preset requires a matching Drumform model")
         return self.render(**cfg.settings(preset.get("settings")))
 
     def _render(self, d, p, info, start):

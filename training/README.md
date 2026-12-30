@@ -1,15 +1,15 @@
-# Adapting Drumflow
+# Adapting Drumform
 
 ## A small, runnable fine-tune
 
 Start with a folder of isolated kicks you have permission to use. Try a consistent small kit first. Reserve a few sounds for listening before training. Use a single drum type per adapter. The code uses the folder contents and selected instrument only. No captions or naming convention are required.
 
-From the code checkout, keep the [matching bundle](../docs/model-format.md) beside it or set `DRUMFLOW_MODEL_DIR`. Place your own WAVs directly inside `my-kicks`. Use new output paths for each run.
+From the code checkout, keep the [matching bundle](../docs/model-format.md) beside it or set `DRUMFORM_MODEL_DIR`. Place your own WAVs directly inside `my-kicks`. Use new output paths for each run.
 
 ```sh
 uv run --locked python training/finetune.py kick ./my-kicks kick-kit.safetensors --steps 100 --batch 4
-uv run --locked drumflow render kick base.wav --seed 1090
-uv run --locked drumflow render kick adapted.wav --seed 1090 --adapter kick-kit.safetensors
+uv run --locked drumform render kick base.wav --seed 1090
+uv run --locked drumform render kick adapted.wav --seed 1090 --adapter kick-kit.safetensors
 ```
 
 For a quick check, replace `--steps 100 --batch 4` with `--device cpu --batch 1 --steps 2`. To use a CUDA device, add `--no-default-groups --group cu126` after `--locked` on each command and pass `--device cuda` to the trainer. The script holds encoded examples in memory. Start with a small folder. The adapter is a separate file. Keep the base weights unchanged.
@@ -23,7 +23,7 @@ This adapter targets the mono body. It will not learn new words or a kit's stere
 
 ## How the original backbone was trained
 
-The example above is a small adaptation. The original training run optimized the whole network. The architecture in [model.py](../src/drumflow/model.py), [signal transforms](../src/drumflow/dsp/) and the [velocity loss](../src/drumflow/learning.py) are included so you can replace the dataset and conditioning pipeline.
+The example above is a small adaptation. The original training run optimized the whole network. The architecture in [model.py](../src/drumform/model.py), [signal transforms](../src/drumform/dsp/) and the [velocity loss](../src/drumform/learning.py) are included so you can replace the dataset and conditioning pipeline.
 
 | Setting | Original body run |
 | --- | --- |

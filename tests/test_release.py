@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from drumflow import CLASSES
-from drumflow.weights import FILES, Release, resolve
+from drumform import CLASSES
+from drumform.weights import FILES, Release, resolve
 
 
 def fixture(folder):
@@ -32,7 +32,7 @@ def fixture(folder):
     return Release("fixture/model", "1" * 40, hashlib.sha256(data).hexdigest())
 
 
-@patch.dict(os.environ, {"DRUMFLOW_MODEL_DIR": "", "HF_HUB_OFFLINE": "0"})
+@patch.dict(os.environ, {"DRUMFORM_MODEL_DIR": "", "HF_HUB_OFFLINE": "0"})
 class ReleaseChecks(unittest.TestCase):
     def test_floating_revision(self):
         with self.assertRaises(ValueError):
@@ -97,14 +97,14 @@ class ReleaseChecks(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    os.environ.get("DRUMFLOW_MODEL_DIR"),
-    "Set DRUMFLOW_MODEL_DIR for a real model check",
+    os.environ.get("DRUMFORM_MODEL_DIR"),
+    "Set DRUMFORM_MODEL_DIR for a real model check",
 )
 class LocalModel(unittest.TestCase):
     def test_offline_inference(self):
         import numpy as np
         import torch
-        from drumflow.core import Core
+        from drumform.core import Core
 
         torch.set_num_threads(2)
         model = Core(offline=True)

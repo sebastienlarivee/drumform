@@ -1,4 +1,4 @@
-"""Optional integration tests. Use DRUMFLOW_MODEL_DIR to opt in locally."""
+"""Optional integration tests. Use DRUMFORM_MODEL_DIR to opt in locally."""
 
 from io import BytesIO
 import json
@@ -9,18 +9,18 @@ from unittest.mock import patch
 import numpy as np
 import soundfile as sf
 
-from drumflow import CLASSES, Engine, RATE, starter
+from drumform import CLASSES, Engine, RATE, starter
 
 
 @unittest.skipUnless(
-    os.environ.get("DRUMFLOW_MODEL_DIR"),
-    "Set DRUMFLOW_MODEL_DIR to check the complete bundle",
+    os.environ.get("DRUMFORM_MODEL_DIR"),
+    "Set DRUMFORM_MODEL_DIR to check the complete bundle",
 )
 class ModelIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.engine = Engine(
-            device=os.getenv("DRUMFLOW_TEST_DEVICE", "cpu"), offline=True, threads=1
+            device=os.getenv("DRUMFORM_TEST_DEVICE", "cpu"), offline=True, threads=1
         )
 
     def test_prompts(self):

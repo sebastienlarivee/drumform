@@ -6,7 +6,7 @@ import numpy as np
 from scipy.fft import dct
 from scipy.special import expit
 
-from drumflow import RATE
+from drumform import RATE
 from . import lapped_hit as lh
 
 BELLS = ("sine", "cubic", "quintic", "flat")

@@ -10,14 +10,14 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
-from drumflow import CLASSES, RATE, PREROLL, starter
-from drumflow.dsp import basis_anchor
-from drumflow.cli import parser, _request
-from drumflow.engine import Engine, Hit, encode
-from drumflow.finish import tuning
-from drumflow.prompts import settings as config
-from drumflow.prompts.language import parse
-from drumflow.weights import MANIFEST_SHA256
+from drumform import CLASSES, RATE, PREROLL, starter
+from drumform.dsp import basis_anchor
+from drumform.cli import parser, _request
+from drumform.engine import Engine, Hit, encode
+from drumform.finish import tuning
+from drumform.prompts import settings as config
+from drumform.prompts.language import parse
+from drumform.weights import MANIFEST_SHA256
 
 
 class Requests(unittest.TestCase):

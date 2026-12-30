@@ -5,7 +5,7 @@ from itertools import groupby
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
-from drumflow import CLASSES
+from drumform import CLASSES
 from . import basis_grid as g, lapped_hit as h, basis_anchor
 
 # Keep the same number of signed bass coefficients and dB and time channels.

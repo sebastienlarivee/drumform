@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "drumflow"
+name = "drumform"
 version = "0.1.0.dev0"
 description = "Controllable synthesis of isolated drum hits"
 readme = "README.md"
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
-drumflow = "drumflow.cli:main"
+drumform = "drumform.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
