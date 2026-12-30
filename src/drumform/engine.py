@@ -49,13 +49,20 @@ class Hit:
     def settings(self):
         return self.info["settings"]
 
-    def save(self, path):
-        """Write a new WAV. Existing files are never overwritten."""
+    def tagged_wav(self):
+        """Add the generation settings, including the prompt, to this WAV."""
+        from .presets import tagged
+
+        return tagged(self.wav, self.preset())
+
+    def save(self, path, *, embed=False):
+        """Save a WAV. Set embed=True to include the preset for later recall."""
         path = Path(path)
         if path.suffix.lower() != ".wav":
             raise ValueError("Choose a WAV file")
+        audio = self.tagged_wav() if embed else self.wav
         with path.open("xb") as out:
-            out.write(self.wav)
+            out.write(audio)
         return path
 
     def packet(self):

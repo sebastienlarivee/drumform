@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Drumform</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="studio.css" />
+    <script type="module" src="studio.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-kick" viewBox="0 0 32 28">
+        <circle cx="16" cy="13" r="10.5" />
+        <circle cx="16" cy="13" r="7.4" />
+        <circle cx="19" cy="16" r="1.1" fill="currentColor" />
+        <path d="m8 20-3 5m19-5 3 5" />
+      </symbol>
+      <symbol id="i-snare" viewBox="0 0 32 28">
+        <ellipse cx="16" cy="9" rx="12" ry="4" />
+        <path d="M4 9v10c0 5.3 24 5.3 24 0V9M4 16c0 5.3 24 5.3 24 0M9 12v8m7-7v9m7-10v8" />
+      </symbol>
+      <symbol id="i-clap" viewBox="0 0 32 28">
+        <path
+          d="m6 23-2-8q-.4-2 1.5-1.7L10 17 7 8.5q-.6-2 1.5-1.8l5 7.3-3-9q-.4-2.5 1.9-1.9l4 9.9M16 25q-5-6-2.6-8.9l1.2-1.2L19 19l-3-12q0-2.2 2.1-1.7l4 9-1-6q1-1.9 2.4-.4l3.4 10q.6 3.8-2 7.1M24 3l2-2m1 5 3-1"
+        />
+      </symbol>
+      <symbol id="i-hat" viewBox="0 0 32 28">
+        <path d="M16 2v4M3 12q13-10 26 0Z M3 16q13 7 26 0ZM16 20v5m-4 0h8" />
+      </symbol>
+      <symbol id="i-cymbal" viewBox="0 0 32 28">
+        <g transform="rotate(-14,16,11)">
+          <path d="M2 12q1-2 10-3 4-7 8 0 9 1 10 3c0 4-28 4-28 0ZM16 6V3" />
+        </g>
+        <path d="M16 16v9m-5 0 5-4 5 4" />
+      </symbol>
+      <symbol id="i-perc" viewBox="0 0 32 28">
+        <path
+          d="M6 18 20 4q2-2 5 1l2 2q3 3 1 5L14 26q-2 2-5-1l-2-2q-3-3-1-5ZM9 15q4-1 9 7M17 7q5 0 8 7M10 6l-2-3m-3 8-3-1m5-2L4 5"
+        />
+      </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 1 1 0 12h-3" /></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H10a6 6 0 1 0 0 12h3" /></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M3 9h4l6-5v16l-6-5H3ZM16.5 8q3 4 0 8m3-11q5 7 0 14" />
+      </symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3ZM17 9l5 6m0-6-5 6" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path
+          d="M10 2h4l.7 2.4 2.1 1.2 2.4-.6 2 3.5-1.7 1.9v3.2l1.7 1.9-2 3.5-2.4-.6-2.1 1.2L14 22h-4l-.7-2.4-2.1-1.2-2.4.6-2-3.5 1.7-1.9v-3.2L2.8 8.5l2-3.5 2.4.6 2.1-1.2Z"
+        />
+        <circle cx="12" cy="12" r="3.5" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M9 9a3 3 0 0 1 6 0c0 2-3 2.5-3 4.3m0 3.2v.2" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.3" />
+        <path d="M12 11v5m0-9v.5" />
+      </symbol>
+      <symbol id="i-takes" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M14 4v16M17 8h1m-1 4h1m-1 4h1" />
+      </symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <path stroke-width="2.8" d="M8 8h.01M16 16h.01M12 12h.01" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 14 8-14 8Z" /></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor" />
+      </symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="m12 2.5 3 6.15 6.8 1-4.9 4.75 1.2 6.75L12 18l-6.1 3.15 1.2-6.75-4.9-4.75 6.8-1Z" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="m11 3 10 10-3 1-3 2v4L4 9h4l2-3Zm-1 11-7 7" /></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24">
+        <path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01" />
+      </symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24">
+        <path stroke-width="3" d="M8 5h.1m0 7h.1m0 7h.1M15 5h.1m0 7h.1m0 7h.1" />
+      </symbol>
+      <symbol id="i-envelope" viewBox="0 0 24 24">
+        <path d="M2 19 6 5 11 12 16 12 22 19" />
+        <circle fill="currentColor" cx="6" cy="5" r="1" />
+        <circle fill="currentColor" cx="16" cy="12" r="1" />
+      </symbol>
+    </svg>
+
+    <div class="studio" id="studio">
+      <header class="top">
+        <h1>
+          <img alt="" src="mark.svg" />
+          Drumform
+        </h1>
+        <span class="version">v1</span>
+        <div class="fill"></div>
+        <div class="pair">
+          <button
+            class="icon"
+            data-icon="undo"
+            id="undo"
+            aria-label="Undo"
+            data-help="Undo the last edit on this take. Ctrl + Z"
+            disabled
+          ></button>
+          <button
+            class="icon"
+            data-icon="redo"
+            id="redo"
+            aria-label="Redo"
+            data-help="Redo an edit. Ctrl + Shift + Z"
+            disabled
+          ></button>
+        </div>
+        <div class="volume group">
+          <button
+            class="icon"
+            data-icon="sound"
+            id="mute"
+            aria-label="Mute preview"
+            data-help="Mute the preview. WAV files always export at full level."
+          ></button>
+          <input
+            type="range"
+            id="volume"
+            min="0"
+            max="100"
+            aria-label="Preview volume"
+            data-help="Playback volume in this window only. It has no effect on saved files."
+          />
+        </div>
+        <button
+          class="live group"
+          aria-pressed="false"
+          id="live"
+          data-help="Play edits automatically while you work. Switch Live off to make several changes before applying them."
+        >
+          <span class="switch"></span>
+          Live
+        </button>
+        <div class="pair group">
+          <button
+            class="icon"
+            data-icon="help"
+            id="guide-button"
+            aria-label="Quick guide"
+            data-help="Quick guide to playing, editing and exporting. Press ? for shortcuts."
+          ></button>
+          <button
+            class="icon"
+            data-icon="settings"
+            id="settings-button"
+            aria-label="Settings"
+            data-help="Choose the model kit, attack or texture, live preview rate and export options."
+          ></button>
+          <button
+            class="icon"
+            data-icon="takes"
+            id="show-takes"
+            aria-label="Show takes"
+            aria-pressed="true"
+            aria-controls="takes"
+            data-help="Show or hide take history. Your starred versions stay saved in this window’s local library."
+          ></button>
+        </div>
+      </header>
+
+      <div class="bench">
+        <main id="instrument">
+          <nav class="kinds" id="kinds" aria-label="Instrument"></nav>
+          <div class="prompt-row">
+            <div class="prompt-field">
+              <label for="prompt">Prompt</label>
+              <input
+                type="text"
+                id="prompt"
+                placeholder="Describe a sound or style"
+                maxlength="240"
+                autocomplete="off"
+                spellcheck="false"
+                data-help="Try genres, eras, scenes or textures. Enter applies the prompt to the same seed."
+              />
+              <button
+                class="icon"
+                data-icon="close"
+                id="clear-text"
+                aria-label="Clear prompt"
+                data-help="Remove the prompt. Your manual knob targets stay in place."
+              ></button>
+              <button
+                id="ideas-button"
+                aria-expanded="false"
+                aria-controls="ideas"
+                data-help="Try an example for this instrument. This only changes the prompt."
+              >
+                Ideas
+                <svg class="ico"><use href="#i-down" /></svg>
+              </button>
+              <div class="menu ideas" id="ideas" hidden></div>
+            </div>
+            <button
+              id="apply"
+              class="primary"
+              hidden
+              data-icon="next"
+              data-help="Render these edits with the current seed. Press Enter in the prompt for the same action."
+            >
+              Apply
+            </button>
+            <button
+              id="new"
+              class="primary"
+              data-icon="dice"
+              data-help="Roll a new seed with this prompt and your edits. The current sound stays in Takes."
+            >
+              New take
+            </button>
+          </div>
+          <section class="faders" aria-label="Prompt and tuning">
+            <div
+              class="fader"
+              id="strength"
+              data-help="Scale all prompt effects, including tone and suggested knobs. At zero the text has no effect."
+            >
+              <label for="amount">Prompt strength</label>
+              <input
+                id="amount-number"
+                class="fader-number"
+                type="text"
+                inputmode="decimal"
+                maxlength="8"
+                autocomplete="off"
+                aria-label="Prompt strength percent"
+              />
+              <input type="range" id="amount" min="0" max="160" step="1" />
+            </div>
+            <div
+              class="fader"
+              id="shape"
+              data-help="How far the prompt moves automatic Sound knobs. At zero you can still hear style and tone."
+            >
+              <label for="suggest">
+                Prompt
+                <span>→</span>
+                knobs
+              </label>
+              <input
+                id="suggest-number"
+                class="fader-number"
+                type="text"
+                inputmode="decimal"
+                maxlength="8"
+                autocomplete="off"
+                aria-label="Prompt to knobs percent"
+              />
+              <input type="range" id="suggest" min="0" max="100" step="1" />
+            </div>
+            <div
+              class="fader"
+              id="transposition"
+              data-help="Transpose the whole hit in semitones. It also changes playback speed and file length."
+            >
+              <label for="tune">Tune</label>
+              <input
+                id="tune-number"
+                class="fader-number"
+                type="text"
+                inputmode="decimal"
+                maxlength="8"
+                autocomplete="off"
+                aria-label="Tune semitones"
+              />
+              <input type="range" id="tune" min="-12" max="12" step="0.1" />
+            </div>
+            <label
+              class="check"
+              id="timing-label"
+              data-help="Compensate with a volume curve so the tuned hit feels closer to its original timing. Length can still change."
+            >
+              <input type="checkbox" id="keep" />
+              Keep timing
+            </label>
+          </section>
+
+          <section class="preview" aria-label="Preview">
+            <div
+              class="wave"
+              id="wave"
+              draggable="false"
+              role="button"
+              tabindex="0"
+              aria-label="Play or drag WAV"
+            >
+              <canvas id="scope"></canvas>
+              <div id="head" hidden></div>
+              <div id="drag-hint">
+                <svg class="ico"><use href="#i-grip" /></svg>
+                Drag WAV
+              </div>
+              <span id="wave-info"></span>
+              <div id="loading">Connecting to Drumform…</div>
+            </div>
+            <div class="transport">
+              <button
+                class="round"
+                data-icon="play"
+                id="play"
+                aria-label="Play"
+                data-help="Trigger the hit from the start. Press Space to retrigger, even while it’s playing."
+              ></button>
+              <button
+                class="icon"
+                data-icon="stop"
+                id="stop"
+                aria-label="Stop"
+                data-help="Stop playback and silence the pending preview. Esc"
+              ></button>
+              <label
+                class="seed group"
+                data-help="The seed anchors the sound as you edit. Enter a whole number or use New take to roll one."
+              >
+                Seed
+                <input id="seed" type="text" inputmode="numeric" maxlength="10" autocomplete="off" />
+              </label>
+              <div class="status" id="status" role="status"></div>
+              <div class="fill"></div>
+              <button
+                class="quiet compact"
+                id="envelope"
+                aria-pressed="false"
+                aria-label="Envelope"
+                data-icon="envelope"
+                data-help="Pin the level curve. Dots mark 10%, 50% and 95% of the hit’s energy. Hover a timing dial to see its target."
+              >
+                <span>Envelope</span>
+              </button>
+              <button
+                class="quiet compact"
+                id="compare"
+                data-help="Store the current preview as A. Compare it with later edits without moving any controls."
+              >
+                Set A
+              </button>
+              <div class="ab" id="ab" hidden>
+                <button
+                  class="compact"
+                  id="hear-a"
+                  aria-pressed="false"
+                  data-help="Select A. You can play, edit, star or save this version without changing B."
+                >
+                  A
+                </button>
+                <button
+                  class="compact"
+                  id="hear-b"
+                  aria-pressed="true"
+                  data-help="Select B. Play, edit, star and save all follow the selected version."
+                >
+                  B
+                </button>
+                <button
+                  class="icon"
+                  id="unset-a"
+                  aria-label="Clear A"
+                  data-icon="close"
+                  data-help="End comparison and keep working on the selected version. Saved takes stay in history."
+                ></button>
+              </div>
+              <button
+                class="icon star"
+                data-icon="star"
+                id="favorite"
+                aria-pressed="false"
+                aria-label="Star take"
+                data-help="Star this version to protect it. Further edits will start another take."
+              ></button>
+              <button class="secondary" data-icon="save" id="save">Save WAV</button>
+            </div>
+          </section>
+          <section class="controls" aria-label="Sound controls">
+            <div class="bank-tools">
+              <button
+                class="tab"
+                id="sound"
+                aria-pressed="true"
+                data-help="Guide the generator with twelve sound targets. Drag a dial or click its value to type."
+              >
+                Sound
+              </button>
+              <button
+                class="tab"
+                id="fine"
+                aria-pressed="false"
+                data-help="Make small changes to timing and tone after synthesis, before Tune. These edits reuse the rendered hit."
+              >
+                Fine edits
+              </button>
+              <div class="fill"></div>
+              <button
+                class="quiet compact"
+                id="lock"
+                aria-pressed="false"
+                data-icon="lock"
+                data-help="Hold all eleven model targets across prompts and new seeds. Width and Fine edits are separate."
+              >
+                Freeze knobs
+              </button>
+              <button
+                class="quiet compact"
+                id="pin"
+                aria-pressed="false"
+                data-icon="pin"
+                data-help="Hold this hit’s measured timing and balance as a target for other seeds. Fine edits apply on top."
+                hidden
+              >
+                Pin targets
+              </button>
+              <button class="quiet compact" id="reset" data-icon="reset">Reset</button>
+            </div>
+            <div class="bank" id="bank"></div>
+            <div class="fine-bank" id="fine-bank" hidden>
+              <section>
+                <h3>
+                  Timing
+                  <span>%</span>
+                </h3>
+                <div id="timing"></div>
+              </section>
+              <section>
+                <h3>
+                  Tone
+                  <span>dB</span>
+                </h3>
+                <div id="tone"></div>
+              </section>
+              <p>Adjust the rendered hit before tuning. Double-click a dial to return to zero.</p>
+            </div>
+          </section>
+        </main>
+
+        <aside id="takes" aria-label="Takes">
+          <div class="take-head">
+            <h2>Takes</h2>
+            <span class="num" id="count"></span>
+            <div class="fill"></div>
+            <button
+              class="star icon"
+              id="stars-only"
+              aria-pressed="false"
+              data-icon="star"
+              aria-label="Starred only"
+              data-help="Show just your starred takes. Click again to see recent sounds too."
+            ></button>
+            <button
+              class="icon"
+              id="library-menu"
+              data-icon="dots"
+              aria-label="Take options"
+              aria-expanded="false"
+              data-help="Open a Drumform WAV or preset, or clear recent takes."
+            ></button>
+            <button
+              class="icon"
+              id="hide-takes"
+              data-icon="close"
+              aria-label="Close takes"
+              data-help="Close the takes panel."
+            ></button>
+            <div class="menu" id="take-options" hidden>
+              <button
+                id="load"
+                data-icon="open"
+                data-help="Recall settings from a Drumform WAV or preset. You can also drop one anywhere in the window."
+              >
+                Open WAV or preset…
+              </button>
+              <button
+                id="save-preset"
+                data-icon="save"
+                data-help="Save the current prompt, seed and settings as a small JSON file."
+              >
+                Save preset…
+              </button>
+              <button
+                id="clear-history"
+                data-icon="reset"
+                data-help="Clear unstarred versions except the current take. You’ll be asked to confirm."
+              >
+                Clear recent takes…
+              </button>
+            </div>
+          </div>
+          <div id="list"></div>
+          <div class="rail-foot">
+            <p id="library-note"></p>
+            <button
+              class="quiet"
+              data-icon="open"
+              id="open"
+              data-help="Load settings from a tagged WAV or preset JSON. You can also drop it right on the instrument."
+            >
+              Open WAV or preset
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        <svg class="ico"><use href="#i-info" /></svg>
+        <span id="help"></span>
+        <div id="notice" role="alert" hidden>
+          <span></span>
+          <button id="retry" hidden>Retry</button>
+          <button class="icon" aria-label="Dismiss" data-icon="close" id="dismiss"></button>
+        </div>
+        <div class="fill"></div>
+        <span id="device"></span>
+      </footer>
+    </div>
+    <div id="drop" hidden>
+      <strong>Drop a Drumform WAV or preset</strong>
+      <span>Restore the prompt, seed and controls</span>
+    </div>
+    <input id="open-file" type="file" accept=".wav,.json" hidden />
+    <input id="kit-file" type="file" accept=".safetensors" hidden />
+    <dialog id="preferences" aria-labelledby="setting-title">
+      <header>
+        <h2 id="setting-title">Settings</h2>
+        <div class="fill"></div>
+        <button
+          id="settings-play"
+          class="secondary compact"
+          data-icon="play"
+          data-help="Audition the current settings. Pending sound changes apply at the same seed."
+        >
+          <span>Play</span>
+        </button>
+        <button class="icon close" aria-label="Close settings" data-icon="close"></button>
+      </header>
+      <div class="dialog-body">
+        <h3 id="model-title">Model</h3>
+        <div class="row">
+          <label for="kit">Kit</label>
+          <select id="kit"></select>
+          <button
+            class="secondary compact"
+            id="add-kit"
+            data-help="Add a local Drumform adapter for a particular instrument. The adapter must match v1."
+          >
+            Add kit…
+          </button>
+        </div>
+        <p id="kit-info"></p>
+        <div class="row">
+          <label for="detail" id="detail-name">Attack style</label>
+          <select id="detail"></select>
+        </div>
+        <p id="detail-info"></p>
+        <div id="cymbal-options" hidden>
+          <div class="row">
+            <label for="tail">Cymbal tail</label>
+            <select id="tail">
+              <option value="natural">Natural</option>
+              <option value="motion">Motion</option>
+              <option value="fixed">Fixed</option>
+            </select>
+          </div>
+          <p>
+            Natural and Motion can extend the decay to six seconds. Fixed renders two seconds before tuning.
+          </p>
+          <label class="check" id="dips-label">
+            <input type="checkbox" id="dips" />
+            Soften narrow resonances
+          </label>
+        </div>
+        <div id="kick-options" hidden>
+          <div class="row">
+            <label class="check">
+              <input type="checkbox" id="target" />
+              Target kick frequency
+            </label>
+            <input aria-label="Kick target in Hz" type="number" id="hz" min="32" max="146" step="1" />
+            <span>Hz</span>
+          </div>
+          <p>
+            Aim for a bass note from 32 to 146 Hz. Enabling this replaces Low peak and resets Tune to zero.
+            The result is approximate.
+          </p>
+        </div>
+        <div class="row">
+          <label class="check">
+            <input type="checkbox" id="own-style" />
+            Separate style seed
+          </label>
+          <input type="text" inputmode="numeric" id="style-seed" aria-label="Style seed" maxlength="10" />
+          <button
+            class="icon"
+            id="roll-style"
+            data-icon="dice"
+            aria-label="Roll style seed"
+            data-help="Try a new timbre without changing the main seed."
+          ></button>
+        </div>
+        <p>
+          Draw an extra timbre variation independently of the main seed. A custom kit supplies its own
+          variation.
+        </p>
+        <details>
+          <summary>Prompt interpretation and measurements</summary>
+          <p id="prompt-info"></p>
+          <div id="measurements"></div>
+        </details>
+        <h3>Playback</h3>
+        <div class="row">
+          <label for="cadence">Live preview limit</label>
+          <select id="cadence">
+            <option value="0">On release</option>
+            <option value="2">2 hits per second</option>
+            <option value="3">3 hits per second</option>
+            <option value="4">4 hits per second</option>
+            <option value="6">6 hits per second</option>
+            <option value="8">8 hits per second</option>
+          </select>
+        </div>
+        <p>
+          Limits automatic retriggers as you drag. The latest change always gets a final preview. Space plays
+          immediately.
+        </p>
+        <h3>Files</h3>
+        <label class="check">
+          <input type="checkbox" id="embed" />
+          Include prompt and settings in WAVs
+        </label>
+        <p>
+          Drop these files back into Drumform to recall the controls. Turn this off for plain audio when
+          sharing. Some editors strip settings when saving.
+        </p>
+        <p id="drag-note"></p>
+        <div class="row files">
+          <button class="secondary compact" data-icon="open" id="open-settings">Open WAV or preset…</button>
+          <button class="secondary compact" data-icon="save" id="export-settings">Save preset…</button>
+          <button class="secondary compact" id="folder" hidden>Drag folder</button>
+        </div>
+        <p id="about"></p>
+      </div>
+      <div class="dialog-bottom">
+        <span id="setting-help">Play to check the current sound.</span>
+        <button class="primary close">Done</button>
+      </div>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <header>
+        <h2 id="guide-title">Playing Drumform</h2>
+        <div class="fill"></div>
+        <button class="icon close" aria-label="Close guide" data-icon="close"></button>
+      </header>
+      <div class="dialog-body">
+        <h3>Find a hit</h3>
+        <p>
+          Pick an instrument and describe the sound. Try a short phrase or choose an idea. New take rolls the
+          seed and keeps the prompt and manual targets. Click a take to return to it.
+        </p>
+        <h3>Shape it</h3>
+        <p>
+          Edits keep the same seed. Live plays changes as you work. Switch it off to edit silently, then press
+          Apply. With Prompt → knobs at zero you can change style without moving the starting controls.
+        </p>
+        <p>
+          Drag a dial up or down. Hold Shift for small steps, click a number to type or double-click the dial
+          to reset. A blue value marks a manual edit. Freeze knobs holds the model targets across seeds. Fine
+          edits adjust the rendered hit.
+        </p>
+        <p>
+          Hover Attack, Body or Decay to see the level curve. Dots show when 10%, 50% and 95% of energy have
+          arrived in the full render. The dotted line shows the approximate knob target. Click Envelope to
+          leave the curve on.
+        </p>
+        <h3>Keep a version</h3>
+        <p>
+          Star a sound before you keep editing. It stays in the local library as a separate take. Set A lets
+          you compare two editable versions. The highlighted version plays and saves. Save important sounds as
+          WAVs. Dropping a tagged file here reloads the recipe and renders it again.
+        </p>
+        <h3>Shortcuts</h3>
+        <dl class="shortcuts">
+          <dt>Space</dt>
+          <dd>Retrigger the preview</dd>
+          <dt>Esc</dt>
+          <dd>Stop audio or close a panel</dd>
+          <dt>Enter</dt>
+          <dd>Apply a prompt with the current seed</dd>
+          <dt>Ctrl + Enter</dt>
+          <dd>New take</dd>
+          <dt>Ctrl + Z / Ctrl + Shift + Z</dt>
+          <dd>Undo / redo a change on this take</dd>
+          <dt>Ctrl + S / Ctrl + O</dt>
+          <dd>Save a WAV / open settings from a file</dd>
+          <dt>Shift + click waveform</dt>
+          <dd>Play from this point</dd>
+          <dt>E</dt>
+          <dd>Keep the envelope visible</dd>
+          <dt>?</dt>
+          <dd>Quick guide</dd>
+        </dl>
+      </div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="clear-title">
+      <header><h2 id="clear-title">Clear recent takes?</h2></header>
+      <div class="dialog-body">
+        <p>
+          This removes the unstarred history in this window. Your current A/B versions, starred sounds and
+          exported files stay safe.
+        </p>
+      </div>
+      <div class="dialog-bottom">
+        <div class="fill"></div>
+        <button class="secondary close">Cancel</button>
+        <button class="primary" id="clear-confirm">Clear recent takes</button>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "drumform-desktop",
+  "productName": "Drumform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Drumform window with native WAV drag and drop",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "45.8.3" }
+}

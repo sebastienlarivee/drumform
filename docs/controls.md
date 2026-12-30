@@ -45,7 +45,7 @@ The values in `knobs` are absolute, class-relative targets between -3 and 3. Zer
 | `crest` | Peak level relative to average energy. |
 | `pitch` | Location of a strong low spectral peak. Noisy hits often have no clear note. |
 
-`proposal.inputs` records the actual model inputs after overrides. `measured` reports observations on the resulting WAV. Its times are in milliseconds, pitch is in Hz and width is a fraction. Other measurements use class-relative units. These observations use the first 32,768 mid samples, except width which uses the entire hit. The separate fine controls measure the full hit before transposition.
+`proposal.inputs` records the actual model inputs after overrides. `measured` reports observations on the resulting WAV. Its times are in milliseconds, pitch is in Hz and width is a fraction. Other measurements use class-relative units. These observations use the first 32,768 mid samples, except width which uses the entire hit. The separate fine controls measure the full hit before transposition. [Studio’s envelope](studio.md) shows the final full-length rendered signal, including transposition.
 
 ### Tuning and fine controls
 
@@ -80,6 +80,7 @@ print(changed.info["meta"]["steps"])
 
 - Construct `Engine(folder=None, device="auto", offline=False, replay=True, threads=1)` once per session. `auto` chooses CUDA when available, otherwise CPU. CUDA replay helps repeated renders. Set `replay=False` for a one-shot command. Pass `adapter=("kick", path)` for a [fine-tuned instrument](../training/README.md).
 - `engine.handle(request, render=False)` returns a control preview. With `render=True` it returns a JSON-compatible response with a base64 WAV in `audio`. Keep one worker per session. Calls are serialized within the Python process while the engine changes thread limits.
-- `Hit.wav` is the WAV in bytes. `Hit.info` holds measurements and settings. `Hit.digest` is the SHA-256 of the WAV. `Hit.save(path)` requires a new `.wav` path.
+- `Hit.wav` is the WAV in bytes. `Hit.info` holds measurements and settings. `Hit.digest` is the SHA-256 of the WAV. `Hit.save(path)` requires a new `.wav` path. The Python API saves plain audio by default. Pass `embed=True` to write a recallable WAV or use `hit.tagged_wav()` for its bytes.
+- To read a tagged WAV or preset JSON, use `from drumform.presets import read_preset` and call `engine.recall(read_preset(path))`.
 - Serialize `hit.preset()` to JSON and pass the decoded object to `engine.recall(preset)`. Recall checks the model and adapter identity. Compare the resulting digest with `preset["digest"]` if exact replay matters. Save the WAV for portability across machines and versions.
 - Reuse the previous settings with a small change. `meta.steps.generated` and `meta.steps.finished` report whether the body and finish were recomputed. The most recent result is cached in memory. `engine.clear()` drops it and clears cached control draws and prompt embeddings.

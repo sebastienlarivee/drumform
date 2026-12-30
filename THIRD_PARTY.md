@@ -4,11 +4,12 @@ The [MIT license](LICENSE) covers the original Drumform code. The Python package
 
 | Use | Projects |
 | --- | --- |
+| Optional desktop window | [Electron](https://www.electronjs.org/), [Chromium](https://www.chromium.org/), [Node.js](https://nodejs.org/) |
 | Inference and training | [PyTorch](https://pytorch.org/) |
 | Numerical processing | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [threadpoolctl](https://github.com/joblib/threadpoolctl) |
 | WAV I/O and resampling | [SoundFile](https://github.com/bastibe/python-soundfile), [libsndfile](https://github.com/libsndfile/libsndfile), [Python-SoXR](https://github.com/dofuuz/python-soxr), [libsoxr](https://sourceforge.net/projects/soxr/) |
 | Tokenization and model files | [Tokenizers](https://github.com/huggingface/tokenizers), [SafeTensors](https://github.com/huggingface/safetensors), [Hugging Face Hub](https://github.com/huggingface/huggingface_hub) |
 
-The source distribution contains no bundled Python runtime, native audio libraries, GPU runtime or model weights. For a binary redistribution, review the notices in the exact packages shipped, including their bundled native libraries.
+The source distribution contains no bundled Python runtime, native audio libraries, Electron binary, GPU runtime or model weights. For a binary redistribution, review the notices in the exact packages shipped, including their bundled native libraries.
 
 The separate Drumform v1 model bundle contains [MinishLab Potion Base 8M](https://huggingface.co/minishlab/potion-base-8M/tree/bf8b056651a2c21b8d2565580b8569da283cab23) embeddings and tokenizer. That bundle includes the upstream attribution and MIT notice in its own `THIRD_PARTY.md`.

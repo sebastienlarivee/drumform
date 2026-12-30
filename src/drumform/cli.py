@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import __version__, CLASSES
 from .weights import resolve
+from .presets import read_preset
 
 
 def _controls(entries):
@@ -27,6 +28,9 @@ def _output(cmd, *, preset=False):
     cmd.add_argument("output", type=Path, help="A new .wav file")
     cmd.add_argument(
         "--json", action="store_true", help="Print the measurements as JSON"
+    )
+    cmd.add_argument(
+        "--plain-wav", action="store_true", help="Omit prompt and settings from the WAV"
     )
     if preset:
         cmd.add_argument(
@@ -111,18 +115,9 @@ def _generate(cmd):
     cmd.add_argument(
         "--freeze-from",
         type=Path,
-        metavar="FILE.json",
+        metavar="FILE.wav|FILE.json",
         help="Preserve controls from a preset of the same instrument",
     )
-
-
-def _preset(path):
-    if path.stat().st_size > 1024**2:
-        raise ValueError("Expected a small preset JSON file")
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or not isinstance(data.get("settings"), dict):
-        raise ValueError("Expected a generation preset")
-    return data
 
 
 def _request(a):
@@ -144,7 +139,7 @@ def _request(a):
         if getattr(a, name) is not None:
             opts[name] = getattr(a, name)
     if a.freeze_from:
-        preset = _preset(a.freeze_from)
+        preset = read_preset(a.freeze_from)
         if preset["settings"].get("instrument") != a.instrument or not isinstance(
             preset.get("controls"), dict
         ):
@@ -172,7 +167,9 @@ def parser():
         "plan", help="Print the proposed controls without rendering audio"
     )
     _generate(plan)
-    recall = sub.add_parser("recall", help="Recreate a WAV from a saved preset")
+    recall = sub.add_parser(
+        "recall", help="Recall settings from a tagged WAV or preset JSON"
+    )
     recall.add_argument("preset", type=Path)
     _output(recall)
     recall.add_argument("--adapter", type=Path)
@@ -183,6 +180,9 @@ def parser():
     core.add_argument("--seed", type=int, default=1090)
     core.add_argument("--micro", action="store_true")
     core.add_argument("--adapter", type=Path)
+    from .studio import arguments
+
+    arguments(sub)
     return p
 
 
@@ -204,6 +204,10 @@ def _core(a):
 
 
 def run(a):
+    if a.action == "studio":
+        from .studio.server import launch
+
+        return launch(a)
     if a.action == "fetch":
         print(resolve(a.model_dir, offline=a.offline))
         return
@@ -222,7 +226,7 @@ def run(a):
     from .engine import Engine
     from .prompts.settings import settings
 
-    preset = _preset(a.preset) if a.action == "recall" else None
+    preset = read_preset(a.preset) if a.action == "recall" else None
     req = settings(preset["settings"] if preset else _request(a))
     adapter = (req["instrument"], a.adapter) if getattr(a, "adapter", None) else None
     # A one-shot command cannot amortize CUDA graph capture.
@@ -238,7 +242,7 @@ def run(a):
         print(json.dumps(e.plan(**req), indent=2, allow_nan=False))
         return
     hit = e.recall(preset) if preset else e.render(**req)
-    hit.save(a.output)
+    hit.save(a.output, embed=not a.plain_wav)
     if save:
         with save.open("x", encoding="utf-8") as f:
             json.dump(hit.preset(), f, allow_nan=False, indent=2)

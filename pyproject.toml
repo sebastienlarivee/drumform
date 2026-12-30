@@ -25,6 +25,9 @@ dependencies = [
 [project.scripts]
 drumform = "drumform.cli:main"
 
+[tool.setuptools.package-data]
+"drumform.studio" = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
