@@ -334,7 +334,7 @@ function paint() {
   $('reset').dataset.help = fine
     ? 'Reset timing and tone, release these locks and unpin fine targets.'
     : 'Reset Sound knobs and width to the seed and prompt defaults. Releases frozen knobs and kick targeting.'
-  $('device').textContent = (kit ? 'Kit · ' : '') + config.device + ' · 44.1 kHz'
+  $('device').textContent = (kit ? 'Kit · ' : '') + config.device.toUpperCase() + ' · 44.1 kHz'
   $('device').dataset.help = kit
     ? 'Custom kit active. Open Settings to change it.'
     : 'Drumform v1 · ' + config.device.toUpperCase() + ' · 44.1 kHz, 24-bit WAV'

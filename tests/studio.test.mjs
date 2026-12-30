@@ -295,3 +295,22 @@ test('curved dividers keep an eight pixel gap and even dial groups', () => {
     }
   }
 })
+
+test('the desktop badge and Windows shortcut use the same full-size drum mark', () => {
+  const badge = files.logo({ createFromPath: (p) => fs.readFileSync(p) })
+  const icon = fs.readFileSync(new URL('../desktop/drumform.ico', import.meta.url))
+  assert.equal(icon.readUInt16LE(2), 1)
+  const images = new Map()
+  for (let i = 0; i < icon.readUInt16LE(4); i++) {
+    const pos = 6 + i * 16
+    const w = icon[pos] || 256
+    const at = icon.readUInt32LE(pos + 12)
+    const png = icon.subarray(at, at + icon.readUInt32LE(pos + 8))
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    assert.equal(png.readUInt32BE(16), w)
+    assert.equal(png.readUInt32BE(20), w)
+    images.set(w, png)
+  }
+  for (const size of [16, 20, 24, 32, 48, 64, 128, 256]) assert.ok(images.has(size))
+  assert.deepEqual(images.get(256), badge)
+})

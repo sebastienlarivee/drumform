@@ -26,3 +26,7 @@ An optional `--engine-command=PATH` switch accepts a trusted local JSON file con
 - The window uses an isolated, sandboxed renderer. The preload bridge handles saving, dragging the generated file and opening the drag folder. It provides no general filesystem or process API.
 
 This source setup is for development. A distributable installer and code signing are separate release steps.
+
+## Application icon
+
+The source artwork is [mark.svg](../src/drumform/studio/web/mark.svg). Keep `drumform.png` beside `files.cjs` for the native window and the WAV drag cursor. Use `drumform.ico` for Windows shortcuts. Its embedded sizes range from 16 to 256 pixels.

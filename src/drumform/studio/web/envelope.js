@@ -94,7 +94,8 @@ export function traceLevel(ctx, sound, box, overlay) {
     return mid - amplitude * value
   }
   const { paint } = box
-  const accent = paint('warm')
+  const curve = paint('warm')
+  const marker = paint('landmark')
   ctx.save()
   ctx.scale(scale, scale)
   ctx.beginPath()
@@ -105,7 +106,7 @@ export function traceLevel(ctx, sound, box, overlay) {
   ctx.strokeStyle = paint('wave')
   ctx.stroke()
   ctx.lineWidth = 1.9
-  ctx.strokeStyle = accent
+  ctx.strokeStyle = curve
   ctx.stroke()
   const xs = marks.map((f) => clamp((f / frames) * w, 3, w - 3))
   const labels = marks.map((f, i) => {
@@ -122,25 +123,36 @@ export function traceLevel(ctx, sound, box, overlay) {
     const x = xs[i],
       y = at(marks[i])
     const selected = overlay.name === landmarks[i]
-    const color = selected ? accent : paint('ink')
     const labelX = left[i] + sizes[i] / 2
+    // Snap only the vertical stroke to physical pixels. Timing, dots and
+    // the label layout still follow the full-resolution energy crossings.
+    const pixels = Math.max(1, Math.round((selected ? 1.8 : 1.2) * scale))
+    const stem = (Math.round(x * scale - pixels / 2) + pixels / 2) / scale
     ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(x, Math.max(y, line - 15))
+    ctx.moveTo(stem, y)
+    ctx.lineTo(stem, Math.max(y, line - 15))
     ctx.lineTo(labelX, line - 8)
-    ctx.strokeStyle = selected ? accent : paint('rim')
-    ctx.lineWidth = selected ? 1.35 : 1
+    // Keep the leader visible on pale peaks and dark tails alike.
+    // The dashed edit target below keeps its own cool colour.
+    ctx.strokeStyle = paint('wave')
+    ctx.lineWidth = pixels / scale + 1.8
+    ctx.globalAlpha = 0.78
     ctx.stroke()
+    ctx.strokeStyle = marker
+    ctx.lineWidth = pixels / scale
+    ctx.globalAlpha = selected ? 1 : 0.84
+    ctx.stroke()
+    ctx.globalAlpha = 1
     ctx.beginPath()
     ctx.arc(x, y, selected ? 4.4 : 3.4, 0, 2 * Math.PI)
-    ctx.fillStyle = accent
+    ctx.fillStyle = marker
     ctx.fill()
     ctx.strokeStyle = paint('paper')
     ctx.lineWidth = 1.6
     ctx.stroke()
     ctx.fillStyle = paint('wave')
     ctx.fillRect(left[i] - 3, line - 7, sizes[i] + 6, 14)
-    ctx.fillStyle = color
+    ctx.fillStyle = marker
     ctx.fillText(labels[i], left[i], line)
   }
   // The dotted cursor is only a requested goal. It changes during a drag,

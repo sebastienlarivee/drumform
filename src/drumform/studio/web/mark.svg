@@ -1,3 +1,14 @@
-<svg viewBox="0 0 36 32" xmlns="http://www.w3.org/2000/svg">
-  <path fill="#335bdf" d="M1 10h5v12H1zm7-9h5v30H8zm7 4h5v22h-5zm7 4h5v14h-5zm7 3h5v8h-5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="shell" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="128">
+      <stop stop-color="#163650"/>
+      <stop offset="1" stop-color="#061425"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="126" rx="30" fill="url(#shell)"
+        stroke="#c8eaff" stroke-width="1.5" stroke-opacity=".19"/>
+  <ellipse cx="64" cy="47" rx="41" ry="17" fill="#c8eaff"/>
+  <ellipse cx="64" cy="47" rx="26" ry="7.3" fill="url(#shell)"/>
+  <path fill="#61bdd9" d="M23 61C32 68 44 71 61 72 51 77 50 91 41 94 29 91 23 86 23 79Z"/>
+  <path fill="#c8eaff" d="M51 97C61 92 62 78 73 72C89 71 98 68 105 61V79C105 91 82 100 51 97Z"/>
 </svg>

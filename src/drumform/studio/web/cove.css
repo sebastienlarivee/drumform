@@ -31,6 +31,9 @@ main {
   height: 100%;
   color: var(--ink);
 }
+#prompt:not(:focus) {
+  text-overflow: ellipsis;
+}
 #prompt::placeholder {
   color: var(--sub);
 }
@@ -128,6 +131,7 @@ main {
   display: grid;
   align-items: center;
   /* Keep equal fader widths. Reserve a smaller space for the checkbox. */
+  font-variant-numeric: tabular-nums;
   --spacing: clamp(22px, 3.4vw, 64px);
   --near: clamp(13px, 1.3vw, 21px);
   --between: calc((3 * var(--spacing) - var(--near)) / 2);
@@ -290,6 +294,7 @@ input[type='range']:hover {
   --tint: #244060;
   --press: #d6eeff;
   --warm: #ffe3c3;
+  --landmark: #ffbc82;
   --wave: #081a2c;
   color: var(--ink);
   background:
@@ -653,16 +658,20 @@ input[type='range']:hover {
 .dial .rotary,
 .dial .reading,
 .dial .dial-caption {
+  /* Share the SVG geometry with its centre reading and the caption.
+     The pivot is at y=40 in a 78-unit view box fitted to an 84-unit square. */
+  --diameter: min(84cqh, 83cqw, 154px);
+  --lift: -0.02;
   position: relative;
   grid-area: 1/1;
   left: var(--nudge, 0px);
 }
 .rotary {
-  width: min(84cqh, 83cqw, 154px);
+  width: var(--diameter);
   aspect-ratio: 1;
   cursor: ns-resize;
   touch-action: none;
-  transform: translateY(-2%);
+  transform: translateY(calc(var(--lift) * 100%));
   border-radius: 40%;
 }
 .rotary svg {
@@ -732,7 +741,7 @@ input[type='range']:hover {
   user-select: none;
   border: 1px solid transparent;
   border-radius: 5px;
-  transform: translateY(-2.5cqh);
+  transform: translateY(calc((var(--lift) + 0.012) * var(--diameter)));
 }
 .reading input {
   letter-spacing: -0.042em;
@@ -749,7 +758,7 @@ input[type='range']:hover {
   opacity: 0.94;
 }
 .reading:has(span:not(:empty)) {
-  transform: translateY(-1.5cqh);
+  transform: translateY(calc((var(--lift) + 0.012) * var(--diameter) - 0.055em));
 }
 .dial.manual .reading:not(:focus-within) {
   color: var(--blue);
@@ -771,7 +780,8 @@ input[type='range']:hover {
   align-items: center;
   justify-content: center;
   z-index: 2;
-  top: min(calc(24.75cqh + 11.5px), calc(27cqw + 10px), 61px);
+  /* Leave breathing room below the last tick for the text and padlock. */
+  top: calc((0.38 + var(--lift)) * var(--diameter) + 9.45px);
 }
 .dial-label {
   font: 580 clamp(11px, min(10cqh, 11.5cqw), 14px) / 1.3 var(--ui);
@@ -853,8 +863,8 @@ input[type='range']:hover {
 .fine-bank .dial {
   flex: 1;
 }
-.fine-bank .rotary {
-  width: min(83cqw, 79cqh, 150px);
+.fine-bank .dial :is(.rotary, .reading, .dial-caption) {
+  --diameter: min(79cqh, 83cqw, 150px);
 }
 .fine-bank p {
   grid-column: 1 / -1;
@@ -866,14 +876,8 @@ input[type='range']:hover {
 
 /* Compact desktop windows */
 @container (height < 112px) or (width < 112px) {
-  .dial .rotary {
-    transform: translateY(-4.5%);
-  }
-  .dial .reading {
-    transform: translateY(-4cqh);
-  }
-  .dial .reading:has(span:not(:empty)) {
-    transform: translateY(-3cqh);
+  .dial :is(.rotary, .reading, .dial-caption) {
+    --lift: -0.045;
   }
   .dial .dial-lock {
     width: 20px;

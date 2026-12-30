@@ -2,3 +2,5 @@
 *.wav binary
 *.safetensors binary
 *.woff2 binary
+*.png binary
+*.ico binary

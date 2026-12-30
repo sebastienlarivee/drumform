@@ -42,21 +42,7 @@ function dragFile(dir, name, data) {
 }
 
 function logo(nativeImage) {
-  // A small opaque badge for the native drag cursor and application window.
-  const n = 64
-  const pixels = Buffer.alloc(n * n * 4)
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const bar = Math.floor((x - 9) / 10)
-      const inside = (x - 9) % 10 < 7 && Math.abs(y - 31.5) < [9, 23, 17, 11, 6][bar]
-      const shown =
-        Math.hypot(Math.max(0, Math.abs(x - 31.5) - 21), Math.max(0, Math.abs(y - 31.5) - 21)) <= 11
-      const i = (y * n + x) * 4
-      pixels[i] = inside ? 255 : 223
-      pixels[i + 1] = inside ? 255 : 91
-      pixels[i + 2] = inside ? 255 : 51
-      pixels[i + 3] = shown ? 255 : 0
-    }
-  return nativeImage.createFromBitmap(pixels, { width: n, height: n })
+  // The window and native WAV drag cursor share Studio's drum mark.
+  return nativeImage.createFromPath(path.join(__dirname, 'drumform.png'))
 }
 module.exports = { checkExport, dragFile, logo }
