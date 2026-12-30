@@ -31,7 +31,7 @@ PowerShell, from that same directory
 codex mcp add drumform -- node (Resolve-Path -LiteralPath .\server.mjs).Path
 ```
 
-Restart the client or open a new session and check for `engine_info`. Other MCP hosts can launch a local stdio process with this configuration. Replace paths with your own. The Python and model overrides are optional when the checkout has its own `.venv` and the model folder sits next to it.
+Restart the client or open a new session and check for `engine_info`. Other MCP hosts can launch a local stdio process with this configuration. Replace paths with your own. The worker runs offline. First run `uv run --locked drumform fetch` from the project root. The Python and model overrides are optional when the checkout has its own `.venv` and the model is cached or available in a sibling `drumform-v1` folder.
 
 ```json
 {

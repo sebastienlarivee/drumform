@@ -2,28 +2,29 @@
 
 Synthesize drum one-shots at 44.1 kHz. Choose **kick, snare, clap, hat, cymbal or perc**, type a description, then keep the seed fixed while you sculpt the hit.
 
-The Python package includes the generator, text and control models, attack and cymbal detail, stereo, tail synthesis and tuning. The [model bundle](docs/model-format.md) holds the weights and text assets. This local build has no published model revision yet.
+This repository includes Studio, the Python engine, command-line tools, an optional desktop window and a local MCP server. The [Drumform v1 model](https://huggingface.co/sebastienlarivee/drumform-v1) contains the weights and text assets.
 
 ## First hit
 
-Place the two folders side by side. If you cloned the model with Git, make sure Git LFS materialized the weights. A folder containing only LFS pointers cannot run the engine.
-
-```text
-drumform/
-    pyproject.toml
-    uv.lock
-    src/
-drumform-v1/
-    manifest.json
-    vocabulary.json
-    potion/
-    weights/
-```
-
-With [uv](https://docs.astral.sh/uv/) installed, run these commands from `drumform`. The first run installs the locked CPU environment. The second command creates a new 24-bit WAV and a preset.
+With [uv](https://docs.astral.sh/uv/) installed, clone the code and enter the project folder.
 
 ```sh
-uv run --locked drumform --offline fetch
+git clone https://github.com/sebastienlarivee/drumform.git
+cd drumform
+```
+
+**Private preview.** You need access to both repositories. If you have not signed in to Hugging Face on this machine, run `uv run --locked huggingface-cli login` once with a token that can read the model. An existing Hub login or `HF_TOKEN` also works. Skip this step if you have a complete local model.
+
+```sh
+uv run --locked drumform studio --open
+```
+
+This installs the locked CPU environment and opens Studio in your browser. The first hit downloads about 511 MiB from the [pinned model revision](https://huggingface.co/sebastienlarivee/drumform-v1/tree/82954d8879a22158f3d300ffc2cbf0b4523b1cc8) and verifies the files. Press **Space** to hear it. Turn on **Live** and drag a knob to shape the same hit.
+
+To prefetch the model or render from the command line, run
+
+```sh
+uv run --locked drumform fetch
 uv run --locked drumform render snare snare.wav --seed 701 --prompt "short papery snare in a small room" --save-preset snare.json
 ```
 
@@ -37,7 +38,7 @@ uv run --locked --no-default-groups --group cu126 drumform render hat hat.wav --
 
 Keep the same group flags on subsequent GPU commands. To use a different compatible PyTorch build, install it in a Python 3.11 or 3.12 environment and run `python -m pip install -e .` in that environment. The locked setup uses Python 3.11 by default.
 
-**Other model locations** are supported. Set `DRUMFORM_MODEL_DIR` or use `drumform --model-dir /path/to/drumform-v1 render ...`. The offline flag covers model access. Installing missing Python packages can still require a network connection.
+**Offline use.** After the first download, `uv run --locked drumform --offline fetch` verifies the cached model. For a separate [model bundle](docs/model-format.md), set `DRUMFORM_MODEL_DIR`, pass `--model-dir`, or keep a complete `drumform-v1` folder beside the source checkout. A Git clone of the model needs Git LFS. The offline flag covers model access. Installing missing Python packages can still require a network connection.
 
 ## Open the instrument
 

@@ -41,28 +41,34 @@ class Release:
             raise ValueError("Expected the SHA-256 of manifest.json.")
 
 
-# Set this once the exact public snapshot exists. No floating branch fallback.
-DEFAULT_RELEASE: Release | None = None
+# Never follow a moving branch. The manifest also pins the individual files.
+DEFAULT_RELEASE = Release(
+    "sebastienlarivee/drumform-v1",
+    "82954d8879a22158f3d300ffc2cbf0b4523b1cc8",
+)
 
 
 def _fetch(release, offline):
-    from huggingface_hub import snapshot_download
-    from huggingface_hub.errors import LocalEntryNotFoundError
+    from huggingface_hub import constants, get_token, snapshot_download
+    from huggingface_hub.errors import HfHubHTTPError, LocalEntryNotFoundError
 
-    def fetch(local):
+    def complete(root):
+        return all((root / name).is_file() for name in ("manifest.json", *FILES))
+
+    def fetch(local, *, token=False):
         return Path(
             snapshot_download(
                 repo_id=release.repo_id,
                 revision=release.revision,
                 allow_patterns=["manifest.json", *FILES],
                 local_files_only=local,
-                token=False,
+                token=token,
             )
         )
 
     try:
         root = fetch(True)
-        if all((root / name).is_file() for name in ("manifest.json", *FILES)):
+        if complete(root):
             return root
     except LocalEntryNotFoundError:
         pass
@@ -70,7 +76,32 @@ def _fetch(release, offline):
         raise FileNotFoundError(
             "Incomplete model cache. Connect once or set DRUMFORM_MODEL_DIR."
         )
-    return fetch(False)
+    # Try anonymously first. Only the pinned, private model can use a saved
+    # Hub login, and only on the official endpoint.
+    for authenticated in (False, True):
+        if authenticated and (
+            constants.ENDPOINT != "https://huggingface.co"
+            or constants.HF_HUB_DISABLE_IMPLICIT_TOKEN
+            or not get_token()
+        ):
+            break
+        try:
+            root = fetch(False, token=authenticated)
+            # The Hub can return a partial cache after a failed online request.
+            if complete(root):
+                return root
+            if authenticated or release != DEFAULT_RELEASE:
+                raise FileNotFoundError(
+                    "Incomplete model download. Check your connection and Hub access."
+                )
+        except HfHubHTTPError as exc:
+            status = getattr(exc.response, "status_code", None)
+            if release != DEFAULT_RELEASE or status not in (401, 403, 404):
+                raise
+    raise PermissionError(
+        f"Cannot access {release.repo_id}. Sign in to Hugging Face with read "
+        "access, or set DRUMFORM_MODEL_DIR to a complete local model."
+    )
 
 
 def _check(path, digest, size=None):
@@ -99,7 +130,6 @@ def _check(path, digest, size=None):
 
 def resolve(folder=None, *, release=None, offline=False):
     """A local override is authoritative, including when the directory is incomplete."""
-    release = release or DEFAULT_RELEASE
     folder = folder or os.getenv("DRUMFORM_MODEL_DIR") or None
     if folder is None and release is None:
         # Editable installs and source archives can keep the two repositories
@@ -112,9 +142,10 @@ def resolve(folder=None, *, release=None, offline=False):
             ).is_file():
                 folder = model
                 break
+    release = release or DEFAULT_RELEASE
     if folder:
         root = Path(folder).expanduser().resolve()
-    elif release:
+    else:
         offline = offline or os.getenv("HF_HUB_OFFLINE", "").lower() in (
             "true",
             "1",
@@ -122,12 +153,8 @@ def resolve(folder=None, *, release=None, offline=False):
             "on",
         )
         root = _fetch(release, offline)
-    else:
-        raise FileNotFoundError(
-            "No public snapshot is pinned yet. Place drumform-v1 beside the source repo, set DRUMFORM_MODEL_DIR or pass --model-dir."
-        )
     path = root / "manifest.json"
-    _check(path, release.digest if release else MANIFEST_SHA256)
+    _check(path, release.digest)
     info = json.loads(path.read_bytes())
     if (
         info.get("format") != 2

@@ -6,9 +6,11 @@ The `drumform` package contains the Python implementation. A separate `drumform-
 
 `drumform --offline fetch` verifies a local copy and prints its directory. The engine looks for an explicit `folder` argument or `--model-dir` first, then `DRUMFORM_MODEL_DIR`. An explicit path is authoritative. An incomplete local override raises an error.
 
-This build has no public Hub revision. With no override, a source checkout can use a sibling `drumform-v1` directory. For a wheel installed elsewhere, supply the model path.
+With no override, a source checkout can use a sibling `drumform-v1` directory. Otherwise the [loader](../src/drumform/weights.py) uses the [pinned Hub revision](https://huggingface.co/sebastienlarivee/drumform-v1/tree/82954d8879a22158f3d300ffc2cbf0b4523b1cc8). A custom `Release` specifies the Hub repository ID, full 40-character commit and matching SHA-256 digest of `manifest.json`.
 
-The [loader](../src/drumform/weights.py) also accepts a `Release` containing a Hub repository ID, its full 40-character commit and the matching SHA-256 digest of `manifest.json`. Given a pinned release, it checks the Hugging Face cache first. If files are missing, it can fetch just the manifest and the named assets without sending a login token. `offline=True`, `--offline` or `HF_HUB_OFFLINE=1` disables this fallback. Every load verifies the manifest and all required assets, including cached copies.
+The loader checks the Hugging Face cache first. If files are missing, it requests only the manifest and the 14 required assets. It tries anonymous access first. If the pinned model requires authorization, it can retry with your Hugging Face login on `https://huggingface.co`. Set `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` to prevent this retry. Other endpoints and custom revisions get no login token.
+
+`offline=True`, `--offline` or `HF_HUB_OFFLINE=1` disables network access for the model. Every load verifies the manifest and all required assets, including cached copies.
 
 If validation fails, check the path and revision. With an LFS checkout, run `git lfs pull` inside the model repository. For offline use, copy the full model directory with real tensors. A changed file needs a clean replacement before the model will load.
 
