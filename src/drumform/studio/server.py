@@ -19,7 +19,7 @@ import webbrowser
 
 from .link import StudioLink
 from .. import CLASSES, RATE, __version__
-from ..weights import MANIFEST_SHA256
+from ..weights import MANIFEST_SHA256, ModelAccessError
 
 SERVICE = "drumform-studio-v1"
 WEB = Path(__file__).with_name("web")
@@ -317,6 +317,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, body)
         except (ValueError, RecursionError) as e:
             self.reply(400, {"error": str(e)[:240]})
+        except ModelAccessError as exc:
+            self.reply(403, {"error": str(exc)})
         except FileNotFoundError:
             self.reply(
                 503,

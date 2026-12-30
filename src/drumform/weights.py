@@ -28,6 +28,10 @@ FILES = (
 MANIFEST_SHA256 = "57c3e82ecb3e56b44e0e6459d99020658a84e6e034ca24eb8b8c315e0c556045"
 
 
+class ModelAccessError(PermissionError):
+    """The pinned Hub model needs read access."""
+
+
 @dataclass(frozen=True)
 class Release:
     repo_id: str
@@ -98,7 +102,7 @@ def _fetch(release, offline):
             status = getattr(exc.response, "status_code", None)
             if release != DEFAULT_RELEASE or status not in (401, 403, 404):
                 raise
-    raise PermissionError(
+    raise ModelAccessError(
         f"Cannot access {release.repo_id}. Sign in to Hugging Face with read "
         "access, or set DRUMFORM_MODEL_DIR to a complete local model."
     )

@@ -222,6 +222,16 @@ class LocalServer(unittest.TestCase):
         self.assertIsNone(self.http.worker.engine)
         self.assertEqual(list(Path(self.folder.name).iterdir()), [])
 
+    def test_private_model_sign_in_message(self):
+        from drumform.weights import ModelAccessError
+
+        message = "Sign in to Hugging Face with read access."
+        with patch("drumform.engine.Engine", side_effect=ModelAccessError(message)):
+            code, body = self.call("/api/render", {"settings": fixture_hit().settings})
+        self.assertEqual(code, 403)
+        self.assertEqual(json.loads(body)["error"], message)
+        self.assertIsNone(self.http.worker.engine)
+
     def test_render_contract_and_idle_release(self):
         hit = fixture_hit()
         fake = MagicMock()
