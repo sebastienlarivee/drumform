@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { recipe, wavBytes, withLocks } from '../src/drumform/studio/web/audio.js'
+import { dialRow, edgePoint } from '../src/drumform/studio/web/cove.js'
 import { changeControl, specification } from '../src/drumform/studio/web/controls.js'
 import { analyze, layout, targetSeconds } from '../src/drumform/studio/web/envelope.js'
 import { modelKit } from '../src/drumform/studio/web/files.js'
@@ -262,5 +263,35 @@ test('level curve uses energy from both channels of the completed render', () =>
   ]) {
     const labels = layout(x, 600, [70, 75, 80])
     assert(labels[0] >= 0 && labels[2] <= 520 && labels[1] - labels[0] >= 70 && labels[2] - labels[1] >= 75)
+  }
+})
+
+test('curved dividers keep an eight pixel gap and even dial groups', () => {
+  for (const [width, height] of [
+    [700, 80],
+    [1160, 136],
+    [1460, 180],
+  ]) {
+    for (const [h, tilt, r] of [
+      [height, Math.min(0.014 * width, 0.12 * height, 18.5), 13],
+      [40, 6.6, 7.2],
+    ]) {
+      for (let i = 0; i <= 36; i++) {
+        const [x1, y1] = edgePoint(width / 2, tilt, h, r, -4, i / 36)
+        const [x2, y2] = edgePoint(width / 2, tilt, h, r, 4, i / 36)
+        assert.ok(Math.abs(Math.hypot(x2 - x1, y2 - y1) - 8) < 0.002)
+      }
+    }
+    for (const split of [3, 4]) {
+      const { centres, divider } = dialRow(width, height, split)
+      const same = centres[1] - centres[0]
+      assert.equal(centres.length, 6)
+      assert.ok(Math.abs(centres[0] + centres[5] - width) < 1e-6)
+      assert.equal(divider, (centres[split - 1] + centres[split]) / 2)
+      for (let i = 1; i < 6; i++) {
+        const distance = centres[i] - centres[i - 1]
+        assert.ok(i === split ? distance > same : Math.abs(distance - same) < 1e-6)
+      }
+    }
   }
 })

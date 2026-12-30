@@ -28,6 +28,7 @@ MIMES = {
     ".js": "text/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".svg": "image/svg+xml",
+    ".woff2": "font/woff2",
 }
 MAX_KIT = 16384
 
@@ -223,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cross-Origin-Resource-Policy", "same-origin")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             )
             self.end_headers()
             self.wfile.write(body)
@@ -239,7 +240,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/config":
             return self.invoke("config", None)
         name = "index.html" if path == "/" else path[1:]
-        if re.fullmatch(r"[a-z0-9-]+\.(html|css|js|svg)", name):
+        if re.fullmatch(r"[a-z0-9-]+\.(html|css|js|svg|woff2)", name):
             file = WEB / name
             if file.is_file():
                 return self.reply(200, file.read_bytes(), MIMES[file.suffix])

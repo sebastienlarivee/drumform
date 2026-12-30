@@ -1,3 +1,4 @@
+import { mountCove } from './cove.js'
 import { decode, encode, unpack, Player, Scope, thumbnail } from './audio.js'
 import { changeControl, clamp, DialBank, round, signed } from './controls.js'
 import { landmarks, targetSeconds } from './envelope.js'
@@ -741,7 +742,7 @@ function showTakes(show) {
   const drawer = show && narrow.matches
   const hadFocus = $('takes').contains(document.activeElement)
   $('takes').hidden = !show
-  $('instrument').inert = drawer
+  $('kinds').inert = $('instrument').inert = drawer
   if (!show && hadFocus) $('show-takes').focus({ preventScroll: true })
   if (drawer) $('stars-only').focus({ preventScroll: true })
   pressed($('show-takes'), show)
@@ -892,7 +893,7 @@ function bindHistory() {
   on('redo', () => undo(true))
   on('show-takes', () => showTakes($('takes').hidden))
   on('hide-takes', () => showTakes(false))
-  narrow.onchange = () => showTakes(!narrow.matches && prefs.takes !== false)
+  narrow.onchange = () => showTakes(!narrow.matches && prefs.takes === true)
   document.addEventListener('pointerdown', (e) => {
     if (narrow.matches && !$('takes').hidden && !e.target.closest('aside,#show-takes,dialog'))
       showTakes(false)
@@ -1302,7 +1303,9 @@ function bind() {
 
 async function start() {
   initUI(select)
-  $('instrument').inert = true
+  mountCove()
+  document.fonts.ready.then(() => scope.draw())
+  $('kinds').inert = $('instrument').inert = true
   $('settings-button').disabled = true
   $('live').disabled = true
   showStatus()
@@ -1313,8 +1316,8 @@ async function start() {
   prefs.rate ??= 4
   prefs.volume ??= 65
   bind()
-  showTakes(!narrow.matches && prefs.takes !== false)
-  $('instrument').inert = false
+  showTakes(!narrow.matches && prefs.takes === true)
+  $('kinds').inert = $('instrument').inert = false
   $('settings-button').disabled = false
   $('live').disabled = false
   const last = library.find(prefs.current) || library.items[0]

@@ -152,11 +152,20 @@ function orderedValue(name, value, state, proposal) {
   return clamp(value, lo, hi)
 }
 
+// A 270 degree sweep, with a long centre mark and a major tick every 45 degrees.
+// Neither the colour nor the length of any tick depends on the knob value.
+const ticks = Array.from({ length: 19 }, (_, i) => {
+  const angle = i * 15 - 135
+  const length = angle === 0 ? 3.65 : angle % 45 === 0 ? 2.7 : 1.7
+  const type = angle === 0 ? 'centre' : angle % 45 === 0 ? 'major' : 'minor'
+  return `<path class="${type}" d="M42 -.25v-${length}" transform="rotate(${angle} 42 40)"/>`
+}).join('')
+
 const dialSVG = `<svg viewBox="0 0 84 78" aria-hidden="true">
+  <g class="ticks">${ticks}</g>
   <path class="track" d="M15.48 66.52a37.5 37.5 0 1 1 53.04 0"/>
   <path class="level" d="M15.48 66.52a37.5 37.5 0 1 1 53.04 0" pathLength="100"/>
-  <circle class="cap" cx="42" cy="40" r="29.7"/>
-  <path class="needle" d="M42 16v12"/>
+  <circle class="needle" cx="42" cy="2.5" r="2.8"/>
 </svg>`
 
 export class DialBank {
@@ -241,9 +250,21 @@ export class DialBank {
       if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
       rotary.focus({ preventScroll: true })
       rotary.setPointerCapture(e.pointerId)
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, value: dial.spec.val, changed: false }
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        value: dial.spec.val,
+        changed: false,
+        centre: e.currentTarget === reading.parentElement,
+      }
       root.classList.add('moving')
       actions.gesture(root)
+    }
+    // The readout occupies the middle of the dial. A drag here turns it
+    // like the rim. A click with no movement selects the number for typing.
+    reading.parentElement.onpointerdown = (e) => {
+      if (document.activeElement !== reading) rotary.onpointerdown(e)
     }
     rotary.onpointermove = (e) => {
       if (drag?.id !== e.pointerId) return
@@ -259,9 +280,11 @@ export class DialBank {
     const release = (e) => {
       if (drag?.id !== e.pointerId) return
       const edited = drag.changed
+      const typeValue = drag.centre && !edited && e.type === 'pointerup'
       drag = null
       root.classList.remove('moving')
       actions.release(edited)
+      if (typeValue) reading.focus({ preventScroll: true })
     }
     rotary.onpointerup = rotary.onpointercancel = rotary.onlostpointercapture = release
     rotary.ondblclick = (e) => {

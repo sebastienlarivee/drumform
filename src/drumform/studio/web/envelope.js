@@ -113,7 +113,7 @@ export function traceLevel(ctx, sound, box, overlay) {
     const value = ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : ms.toFixed(ms < 10 ? 1 : 0) + ' ms'
     return ['Attack', 'Body', 'Decay'][i] + '  ' + value
   })
-  ctx.font = '600 11px "Segoe UI", sans-serif'
+  ctx.font = '600 11px Manrope, "Segoe UI", sans-serif'
   const sizes = labels.map((label) => ctx.measureText(label).width)
   const left = layout(xs, w, sizes)
   const line = h > 105 ? h - 9 : h - 6

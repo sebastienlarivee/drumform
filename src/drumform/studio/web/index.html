@@ -7,38 +7,106 @@
     <title>Drumform</title>
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="cove.css" />
     <script type="module" src="studio.js"></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="i-kick" viewBox="0 0 32 28">
-        <circle cx="16" cy="13" r="10.5" />
-        <circle cx="16" cy="13" r="7.4" />
-        <circle cx="19" cy="16" r="1.1" fill="currentColor" />
-        <path d="m8 20-3 5m19-5 3 5" />
-      </symbol>
-      <symbol id="i-snare" viewBox="0 0 32 28">
-        <ellipse cx="16" cy="9" rx="12" ry="4" />
-        <path d="M4 9v10c0 5.3 24 5.3 24 0V9M4 16c0 5.3 24 5.3 24 0M9 12v8m7-7v9m7-10v8" />
-      </symbol>
-      <symbol id="i-clap" viewBox="0 0 32 28">
-        <path
-          d="m6 23-2-8q-.4-2 1.5-1.7L10 17 7 8.5q-.6-2 1.5-1.8l5 7.3-3-9q-.4-2.5 1.9-1.9l4 9.9M16 25q-5-6-2.6-8.9l1.2-1.2L19 19l-3-12q0-2.2 2.1-1.7l4 9-1-6q1-1.9 2.4-.4l3.4 10q.6 3.8-2 7.1M24 3l2-2m1 5 3-1"
-        />
-      </symbol>
-      <symbol id="i-hat" viewBox="0 0 32 28">
-        <path d="M16 2v4M3 12q13-10 26 0Z M3 16q13 7 26 0ZM16 20v5m-4 0h8" />
-      </symbol>
-      <symbol id="i-cymbal" viewBox="0 0 32 28">
-        <g transform="rotate(-14,16,11)">
-          <path d="M2 12q1-2 10-3 4-7 8 0 9 1 10 3c0 4-28 4-28 0ZM16 6V3" />
+      <symbol id="i-kick" viewBox="0 0 24 24">
+        <g
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.68"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="8.9" />
+          <circle stroke="none" fill="currentColor" cx="14.7" cy="14.55" r="2.15" />
+          <path stroke="none" fill="currentColor" d="M6.3 12.5c.1-4.2 3-7.2 7.6-6-3.6.9-6.4 3.3-7.6 6Z" />
         </g>
-        <path d="M16 16v9m-5 0 5-4 5 4" />
       </symbol>
-      <symbol id="i-perc" viewBox="0 0 32 28">
-        <path
-          d="M6 18 20 4q2-2 5 1l2 2q3 3 1 5L14 26q-2 2-5-1l-2-2q-3-3-1-5ZM9 15q4-1 9 7M17 7q5 0 8 7M10 6l-2-3m-3 8-3-1m5-2L4 5"
-        />
+      <symbol id="i-snare" viewBox="0 0 24 24">
+        <g
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.68"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.65 8.6c0-3.9 18.7-3.9 18.7 0s-18.7 3.9-18.7 0Zm0 .4v6.8c0 3.9 18.7 3.9 18.7 0V9" />
+          <path
+            stroke="none"
+            fill="currentColor"
+            d="M12.4 11h3.85c-2 1.9-2.3 5.1-4.6 7.4H8c2.2-2.3 2.2-5.3 4.4-7.4Z"
+          />
+        </g>
+      </symbol>
+      <symbol id="i-clap" viewBox="0 0 24 24">
+        <g
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.68"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M8.7 20C6.5 18 4 14.9 3.3 9.5m10.9 10.4C10 15.1 7.4 9 6.1 5.8M19.5 19C15 14 12.8 6.9 10.6 3.4m9.9 11.9q0-2.4-3.8-6.2"
+          />
+          <path
+            stroke="none"
+            fill="currentColor"
+            d="M15.1 5.85Q16.4 1 18.3 2.2q1.5 1.1-3.2 3.65ZM18.45 7.12Q22.2 3.55 22.9 5.83q.1 1.8-4.45 1.29Z"
+          />
+        </g>
+      </symbol>
+      <symbol id="i-hat" viewBox="0 0 24 24">
+        <g
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.68"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle stroke="none" fill="currentColor" cx="12" cy="3.75" r="1.45" />
+          <path d="M2 11c3.9 0 6.2-4 10-4s6.2 4 10 4H2Z" />
+          <path stroke="none" fill="currentColor" d="M2 13.4h20c-4.4 0-5.6 4-10 4s-5.6-4-10-4Z" />
+          <path d="M12 17.3v3.8" />
+        </g>
+      </symbol>
+      <symbol id="i-cymbal" viewBox="0 0 24 24">
+        <g
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.68"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle stroke="none" fill="currentColor" cx="10.4" cy="5.6" r="1.55" />
+          <path
+            d="M2 15.4c4.7-1.6 5.9-6.2 9.6-6.7 3.9-.5 5.2 1 10.4-1.1-3.6 4.6-14 8.3-20 7.8ZM12.4 14v6.2"
+          />
+        </g>
+      </symbol>
+      <symbol id="i-perc" viewBox="0 0 24 24">
+        <g
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.68"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g transform="rotate(34 12 12)">
+            <path
+              d="M6 8.5C6-.6 18-.6 18 8.5c0 4.2-2.8 5.1-3.9 7l.5 4a2.5 1.6 0 0 1-5.2 0l.5-4C8.8 13.6 6 12.7 6 8.5Z"
+            />
+            <path
+              stroke="none"
+              fill="currentColor"
+              d="M6.4 7.3c5.5 1.1 5-3.7 11.1-1.3l.2 4.25c-6.5-2.25-5.7 3-11 1.1Z"
+            />
+          </g>
+          <circle stroke="none" fill="currentColor" cx="5.5" cy="5" r="1.5" />
+        </g>
       </symbol>
       <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 1 1 0 12h-3" /></symbol>
       <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m5-5H10a6 6 0 1 0 0 12h3" /></symbol>
@@ -65,8 +133,10 @@
         <path d="M14 4v16M17 8h1m-1 4h1m-1 4h1" />
       </symbol>
       <symbol id="i-dice" viewBox="0 0 24 24">
-        <rect x="3" y="3" width="18" height="18" rx="4" />
-        <path stroke-width="2.8" d="M8 8h.01M16 16h.01M12 12h.01" />
+        <g transform="rotate(-15 12 12)">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+          <path d="M8 8h.01 M12 12h.01 M16 16h.01" stroke-width="2.8" />
+        </g>
       </symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
       <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
@@ -105,30 +175,9 @@
 
     <div class="studio" id="studio">
       <header class="top">
-        <h1>
-          <img alt="" src="mark.svg" />
-          Drumform
-        </h1>
-        <span class="version">v1</span>
-        <div class="fill"></div>
-        <div class="pair">
-          <button
-            class="icon"
-            data-icon="undo"
-            id="undo"
-            aria-label="Undo"
-            data-help="Undo the last edit on this take. Ctrl + Z"
-            disabled
-          ></button>
-          <button
-            class="icon"
-            data-icon="redo"
-            id="redo"
-            aria-label="Redo"
-            data-help="Redo an edit. Ctrl + Shift + Z"
-            disabled
-          ></button>
-        </div>
+        <h1>Drumform</h1>
+        <nav class="kinds" id="kinds" aria-label="Instrument"></nav>
+
         <div class="volume group">
           <button
             class="icon"
@@ -184,7 +233,6 @@
 
       <div class="bench">
         <main id="instrument">
-          <nav class="kinds" id="kinds" aria-label="Instrument"></nav>
           <div class="prompt-row">
             <div class="prompt-field">
               <label for="prompt">Prompt</label>
@@ -272,128 +320,132 @@
               />
               <input type="range" id="suggest" min="0" max="100" step="1" />
             </div>
-            <div
-              class="fader"
-              id="transposition"
-              data-help="Transpose the whole hit in semitones. It also changes playback speed and file length."
-            >
-              <label for="tune">Tune</label>
-              <input
-                id="tune-number"
-                class="fader-number"
-                type="text"
-                inputmode="decimal"
-                maxlength="8"
-                autocomplete="off"
-                aria-label="Tune semitones"
-              />
-              <input type="range" id="tune" min="-12" max="12" step="0.1" />
+            <div class="tuning" role="group" aria-label="Tuning">
+              <div
+                class="fader"
+                id="transposition"
+                data-help="Transpose the whole hit in semitones. It also changes playback speed and file length."
+              >
+                <label for="tune">Tune</label>
+                <input
+                  id="tune-number"
+                  class="fader-number"
+                  type="text"
+                  inputmode="decimal"
+                  maxlength="8"
+                  autocomplete="off"
+                  aria-label="Tune semitones"
+                />
+                <input type="range" id="tune" min="-12" max="12" step="0.1" />
+              </div>
+              <label
+                class="check"
+                id="timing-label"
+                data-help="When you adjust Tune, use a volume curve to preserve the feel of the original timing. File length can still change."
+              >
+                <input type="checkbox" id="keep" />
+                Keep timing
+              </label>
             </div>
-            <label
-              class="check"
-              id="timing-label"
-              data-help="Compensate with a volume curve so the tuned hit feels closer to its original timing. Length can still change."
-            >
-              <input type="checkbox" id="keep" />
-              Keep timing
-            </label>
           </section>
 
-          <section class="preview" aria-label="Preview">
-            <div
-              class="wave"
-              id="wave"
-              draggable="false"
-              role="button"
-              tabindex="0"
-              aria-label="Play or drag WAV"
-            >
-              <canvas id="scope"></canvas>
-              <div id="head" hidden></div>
-              <div id="drag-hint">
-                <svg class="ico"><use href="#i-grip" /></svg>
-                Drag WAV
+          <div class="display">
+            <section class="preview" aria-label="Preview">
+              <div
+                class="wave"
+                id="wave"
+                draggable="false"
+                role="button"
+                tabindex="0"
+                aria-label="Play or drag WAV"
+              >
+                <canvas id="scope"></canvas>
+                <div id="head" hidden></div>
+                <div id="drag-hint">
+                  <svg class="ico"><use href="#i-grip" /></svg>
+                  Drag WAV
+                </div>
+                <span id="wave-info"></span>
+                <div id="loading">Connecting to Drumform…</div>
               </div>
-              <span id="wave-info"></span>
-              <div id="loading">Connecting to Drumform…</div>
-            </div>
-            <div class="transport">
-              <button
-                class="round"
-                data-icon="play"
-                id="play"
-                aria-label="Play"
-                data-help="Trigger the hit from the start. Press Space to retrigger, even while it’s playing."
-              ></button>
-              <button
-                class="icon"
-                data-icon="stop"
-                id="stop"
-                aria-label="Stop"
-                data-help="Stop playback and silence the pending preview. Esc"
-              ></button>
-              <label
-                class="seed group"
-                data-help="The seed anchors the sound as you edit. Enter a whole number or use New take to roll one."
-              >
-                Seed
-                <input id="seed" type="text" inputmode="numeric" maxlength="10" autocomplete="off" />
-              </label>
-              <div class="status" id="status" role="status"></div>
-              <div class="fill"></div>
-              <button
-                class="quiet compact"
-                id="envelope"
-                aria-pressed="false"
-                aria-label="Envelope"
-                data-icon="envelope"
-                data-help="Pin the level curve. Dots mark 10%, 50% and 95% of the hit’s energy. Hover a timing dial to see its target."
-              >
-                <span>Envelope</span>
-              </button>
-              <button
-                class="quiet compact"
-                id="compare"
-                data-help="Store the current preview as A. Compare it with later edits without moving any controls."
-              >
-                Set A
-              </button>
-              <div class="ab" id="ab" hidden>
+              <div class="transport">
                 <button
-                  class="compact"
-                  id="hear-a"
-                  aria-pressed="false"
-                  data-help="Select A. You can play, edit, star or save this version without changing B."
-                >
-                  A
-                </button>
-                <button
-                  class="compact"
-                  id="hear-b"
-                  aria-pressed="true"
-                  data-help="Select B. Play, edit, star and save all follow the selected version."
-                >
-                  B
-                </button>
+                  class="round"
+                  data-icon="play"
+                  id="play"
+                  aria-label="Play"
+                  data-help="Trigger the hit from the start. Press Space to retrigger, even while it’s playing."
+                ></button>
                 <button
                   class="icon"
-                  id="unset-a"
-                  aria-label="Clear A"
-                  data-icon="close"
-                  data-help="End comparison and keep working on the selected version. Saved takes stay in history."
+                  data-icon="stop"
+                  id="stop"
+                  aria-label="Stop"
+                  data-help="Stop playback and silence the pending preview. Esc"
                 ></button>
+                <label
+                  class="seed group"
+                  data-help="The seed anchors the sound as you edit. Enter a whole number or use New take to roll one."
+                >
+                  Seed
+                  <input id="seed" type="text" inputmode="numeric" maxlength="10" autocomplete="off" />
+                </label>
+                <div class="status" id="status" role="status"></div>
+                <div class="fill"></div>
+                <button
+                  class="quiet compact"
+                  id="envelope"
+                  aria-pressed="false"
+                  aria-label="Envelope"
+                  data-icon="envelope"
+                  data-help="Pin the level curve. Dots mark 10%, 50% and 95% of the hit’s energy. Hover a timing dial to see its target."
+                >
+                  <span>Envelope</span>
+                </button>
+                <button
+                  class="quiet compact"
+                  id="compare"
+                  data-help="Store the current preview as A. Compare it with later edits without moving any controls."
+                >
+                  Set A
+                </button>
+                <div class="ab" id="ab" hidden>
+                  <button
+                    class="compact"
+                    id="hear-a"
+                    aria-pressed="false"
+                    data-help="Select A. You can play, edit, star or save this version without changing B."
+                  >
+                    A
+                  </button>
+                  <button
+                    class="compact"
+                    id="hear-b"
+                    aria-pressed="true"
+                    data-help="Select B. Play, edit, star and save all follow the selected version."
+                  >
+                    B
+                  </button>
+                  <button
+                    class="icon"
+                    id="unset-a"
+                    aria-label="Clear A"
+                    data-icon="close"
+                    data-help="End comparison and keep working on the selected version. Saved takes stay in history."
+                  ></button>
+                </div>
+                <button
+                  class="icon star"
+                  data-icon="star"
+                  id="favorite"
+                  aria-pressed="false"
+                  aria-label="Star take"
+                  data-help="Star this version to protect it. Further edits will start another take."
+                ></button>
+                <button class="secondary" data-icon="save" id="save">Save WAV</button>
               </div>
-              <button
-                class="icon star"
-                data-icon="star"
-                id="favorite"
-                aria-pressed="false"
-                aria-label="Star take"
-                data-help="Star this version to protect it. Further edits will start another take."
-              ></button>
-              <button class="secondary" data-icon="save" id="save">Save WAV</button>
-            </div>
-          </section>
+            </section>
+          </div>
           <section class="controls" aria-label="Sound controls">
             <div class="bank-tools">
               <button
@@ -437,6 +489,24 @@
                 Pin targets
               </button>
               <button class="quiet compact" id="reset" data-icon="reset">Reset</button>
+              <div class="pair">
+                <button
+                  class="icon"
+                  data-icon="undo"
+                  id="undo"
+                  aria-label="Undo"
+                  data-help="Undo the last edit on this take. Ctrl + Z"
+                  disabled
+                ></button>
+                <button
+                  class="icon"
+                  data-icon="redo"
+                  id="redo"
+                  aria-label="Redo"
+                  data-help="Redo an edit. Ctrl + Shift + Z"
+                  disabled
+                ></button>
+              </div>
             </div>
             <div class="bank" id="bank"></div>
             <div class="fine-bank" id="fine-bank" hidden>
@@ -535,7 +605,6 @@
           <button class="icon" aria-label="Dismiss" data-icon="close" id="dismiss"></button>
         </div>
         <div class="fill"></div>
-        <span id="device"></span>
       </footer>
     </div>
     <div id="drop" hidden>
@@ -547,6 +616,7 @@
     <dialog id="preferences" aria-labelledby="setting-title">
       <header>
         <h2 id="setting-title">Settings</h2>
+        <span id="device"></span>
         <div class="fill"></div>
         <button
           id="settings-play"
@@ -710,8 +780,8 @@
         </p>
         <p>
           Drag a dial up or down. Hold Shift for small steps, click a number to type or double-click the dial
-          to reset. A blue value is an edit on this take. Click the padlock beside a dial to keep that value
-          on the next take. Freeze knobs locks the Sound bank. Fine edits adjust the rendered hit.
+          to reset. A blue value is an edit on this take. Hover a dial and click its padlock to keep that
+          value on the next take. Freeze knobs locks the Sound bank. Fine edits adjust the rendered hit.
         </p>
         <p>
           Hover Attack, Body or Decay to see the level curve. Dots show when 10%, 50% and 95% of energy have

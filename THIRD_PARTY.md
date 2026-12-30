@@ -15,3 +15,10 @@ The optional [MCP adapter](mcp/README.md) uses the [Model Context Protocol TypeS
 The source distribution contains no bundled Python runtime, native audio libraries, Electron binary, GPU runtime or model weights. For a binary redistribution, review the notices in the exact packages shipped, including their bundled native libraries.
 
 The separate Drumform v1 model bundle contains [MinishLab Potion Base 8M](https://huggingface.co/minishlab/potion-base-8M/tree/bf8b056651a2c21b8d2565580b8569da283cab23) embeddings and tokenizer. That bundle includes the upstream attribution and MIT notice in its own `THIRD_PARTY.md`.
+
+## Studio fonts
+
+Studio includes Latin WOFF2 files for Manrope (variable) and IBM Plex Mono (Medium). Both use the SIL Open Font License 1.1. The font files and their copyright and license notices ship together in the package.
+
+- [Manrope notice](src/drumform/studio/web/manrope-LICENSE.txt)
+- [IBM Plex Mono notice](src/drumform/studio/web/plex-mono-LICENSE.txt)

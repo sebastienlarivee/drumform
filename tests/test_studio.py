@@ -175,11 +175,18 @@ class LocalServer(unittest.TestCase):
             "queue.js",
             "view.js",
             "studio.css",
+            "cove.css",
+            "cove.js",
+            "edge.js",
+            "manrope.woff2",
+            "plex-mono.woff2",
             "mark.svg",
         ):
             status, body = self.call("/" + file)
             self.assertEqual(status, 200, file)
             self.assertGreater(len(body), 30, file)
+            if file.endswith(".woff2"):
+                self.assertTrue(body.startswith(b"wOF2"), file)
         self.assertEqual(self.call("/../engine.py")[0], 404)
         self.assertEqual(self.call("/api/status", Host="example.net")[0], 403)
         self.assertEqual(self.call("/api/config", Origin="https://example.net")[0], 403)

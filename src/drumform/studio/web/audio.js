@@ -1,3 +1,4 @@
+import { waveRaster, ruler } from './edge.js'
 import { traceLevel } from './envelope.js'
 
 // Read the PCM we generate directly. A user's dropped file only takes the preset path.
@@ -212,26 +213,17 @@ export class Scope {
     const { ctx, width, height, scale } = box
     const styles = getComputedStyle(this.canvas)
     const paint = (key) => styles.getPropertyValue('--' + key).trim()
-    const { duration } = this.sound
-    const span = height - Math.round(15 * scale)
-    const ticks = Math.max(3, Math.floor(width / (86 * scale)))
-    const step =
-      [0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10].find((s) => s * ticks >= duration) || 10
-    ctx.font = `${Math.round(11 * scale)}px "Segoe UI", sans-serif`
-    for (let i = 0; i * step < duration; i++) {
-      const x = Math.round(((this.sound.origin / this.sound.buffer.sampleRate + i * step) / duration) * width)
-      if (i > 0) {
-        ctx.fillStyle = paint('grid')
-        ctx.fillRect(x, 0, 1, span)
-      }
-      if (x + 40 * scale < width) {
-        ctx.fillStyle = paint('sub')
-        const label = duration > 1 ? `${+(i * step).toFixed(3)} s` : `${Math.round(i * step * 1000)} ms`
-        ctx.fillText(label, x + 5 * scale, height - 5 * scale)
-      }
+    const span = Math.max(1, height - Math.round(16 * scale))
+    if (this.cache?.width !== width || this.cache?.height !== height || this.cache?.scale !== scale) {
+      this.cache = { width, height, scale, image: waveRaster(this.sound, width, span, scale) }
     }
-    if (this.cache?.length !== width * 2) this.cache = envelope(this.sound, width)
-    trace(ctx, this.cache, width, span, paint(this.overlay ? 'dim-wave' : 'wave-ink'))
+    ctx.imageSmoothingEnabled = false
+    if (this.overlay) ctx.globalAlpha = 0.45
+    ctx.drawImage(this.cache.image, 0, 0, width, span)
+    ctx.fillStyle = '#d3edff65'
+    ctx.fillRect(0, Math.floor(span / 2), width, Math.max(1, scale * 0.6))
+    ctx.globalAlpha = 1
+    ruler(ctx, this.sound, width, height, scale)
     if (this.overlay) traceLevel(ctx, this.sound, { width, height: span, scale, paint }, this.overlay)
   }
   position(seconds) {

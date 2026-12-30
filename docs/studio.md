@@ -26,7 +26,7 @@ The local server binds to `127.0.0.1` and serializes work on a single inference 
 
 1. Pick an instrument. Choose **Ideas** or type a short prompt. Enter applies it to the current seed. The seed gives you a consistent starting point while you shape the sound.
 2. Set **Prompt strength** for overall text influence and **Prompt → knobs** for how far the phrase can move the automatic Sound controls. At zero knob influence you can still hear changes in timbre. Click a number to type. **Tune** changes playback speed in semitones. **Keep timing** compensates with a gain curve. File length can still change.
-3. Drag dials vertically, hold Shift for smaller movements, click a value to type or double-click a dial to reset. A blue value marks an edit on the current take. Click the padlock beside a dial to keep that value across takes. You can still turn a locked dial. It will use the latest value.
+3. Drag dials vertically, hold Shift for smaller movements, click a value to type or double-click a dial to reset. A blue value marks an edit on the current take. Hover over a dial or focus it with the keyboard to reveal the padlock. Click the padlock to keep that value across takes. You can still turn a locked dial. It will use the latest value.
 4. **Live** previews changes automatically. Settings offers a retrigger limit of 2, 3, 4, 6 or 8 hits per second, or playback on release. The limit is a ceiling. A slower render can take longer. With Live off, **Apply** renders the edited controls at the same seed. Space plays the last completed preview. Live defaults on with CUDA and off with CPU.
 5. **New take** rolls the seed and keeps the prompt, tuning and locked knobs. Unlocked model controls get a fresh suggestion, Width returns to the instrument default and unlocked Fine edits return to zero. Typing a new **Seed** works the same way. Switching instruments recalls the last state of each during this session.
 6. **Set A** stores a temporary comparison. Edit B or roll a new take, then switch between A and B. The selected version owns the waveform, controls, Space, star and export. Both sides are editable. Close the comparison to continue with the selected version.
@@ -50,7 +50,7 @@ The numeric targets can stay fixed while the new seed changes how the hit sounds
 
 ## Appearance and agents
 
-Choose **Settings → Appearance** for Light, Dark or System. Studio remembers the theme on this device. System follows changes to the OS theme.
+Choose **Settings → Appearance** for Light, Dark or System. Studio remembers the theme on this device. The typefaces, icons and waveform display all work offline. System follows changes to the OS theme.
 
 To work with a [local MCP agent](../mcp/README.md), enable **Settings → Agents → Allow local agents** in one window. Close the dialog before asking for changes. Try asking the agent to shorten the selected snare at the same seed and put a variation on B. The original stays on A. Edits are silent unless the agent requests playback.
 
@@ -59,7 +59,7 @@ Access is off by default. While enabled, trusted programs running under your acc
 ## History, files and privacy
 
 - Reopening Studio restores the last completed take, its lock choices and the selected bank. Tagged WAVs and preset JSON files also remember the locks.
-- Takes keeps 32 recent unstarred hits plus starred versions in local browser storage. Edits normally update the current row. Star a sound before continuing to keep that exact version. Editing a starred or recalled version creates a separate take. Click a miniature waveform to audition a row without switching. Unapplied drafts and undo history are temporary. Back up important sounds with **Save WAV**.
+- Open **Takes** from the top right. Studio remembers whether the panel was visible on a wide window. It keeps 32 recent unstarred hits plus starred versions in local browser storage. Edits normally update the current row. Star a sound before continuing to keep that exact version. Editing a starred or recalled version creates a separate take. Click a miniature waveform to audition a row without switching. Unapplied drafts and undo history are temporary. Back up important sounds with **Save WAV**.
 - By default Studio and the render and recall commands include the prompt, seed, model identifier, settings, proposed inputs and original audio digest in a `DFRM` RIFF chunk after the PCM data. Turn off **Include prompt and settings in WAVs** for plain audio, including drag exports, or pass `--plain-wav` on the CLI. The desktop drag folder persists because music projects may reference it.
 - Drag a tagged WAV or JSON preset into Studio, or use **Open WAV or preset**. Studio reads the recipe locally and sends the settings to the local engine. It does not use dropped audio as model input. A matching adapter must be installed first. Some audio editors strip custom WAV chunks. Keep a preset JSON for an independent copy of the recipe. Hold on to the WAV for exact playback across hardware and engine versions.
 - To load a [fine-tuned kit](../training/README.md), choose **Settings → Add kit**. Studio validates and copies the small SafeTensors adapter into its local kits directory on the engine host. It appears only for the matching instrument. Pass `--kits PATH` to select a different directory. The base model is Drumform v1.
