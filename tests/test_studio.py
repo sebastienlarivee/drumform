@@ -136,10 +136,36 @@ class LocalServer(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_agents_require_opt_in_and_separate_origins(self):
+        origin = f"http://127.0.0.1:{self.port}"
+        link = self.http.link
+        link.file = Path(self.folder.name) / "test.token"
+        link.poll = 0
+        poll = {"op": "poll", "window": "a" * 32}
+        cmd = {"op": "state"}
+        self.assertEqual(self.call("/api/agent", cmd)[0], 403)
+        self.assertEqual(self.call("/api/editor", poll)[0], 403)
+        self.assertEqual(
+            self.call("/api/editor", poll, Origin="https://example.net")[0], 403
+        )
+        self.assertFalse(link.file.exists())
+        self.assertEqual(self.call("/api/editor", poll, Origin=origin)[0], 200)
+        key = {"X-Drumform-Key": link.file.read_text()}
+        self.assertEqual(self.call("/api/agent", cmd, Origin=origin, **key)[0], 403)
+        self.assertEqual(self.call("/api/agent", cmd)[0], 403)
+        self.assertEqual(self.call("/api/agent", {"op": "unknown"}, **key)[0], 400)
+        self.assertEqual(
+            self.call("/api/editor", dict(poll, op="detach"), Origin=origin)[0], 200
+        )
+        self.assertFalse(link.file.exists())
+        self.assertEqual(self.call("/api/agent", cmd, **key)[0], 403)
+        self.assertIsNone(self.http.worker.engine)
+
     def test_local_assets_and_config(self):
         for file in (
             "",
             "studio.js",
+            "agent.js",
             "controls.js",
             "locks.js",
             "envelope.js",

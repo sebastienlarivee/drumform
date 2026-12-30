@@ -21,9 +21,11 @@ const request = (req) =>
     req.onerror = () => reject(req.error)
   })
 
-export function prune(items, current) {
+export function prune(items, current, alternate) {
   let count = 0
-  return items.filter((item) => !item.star && ++count > LIMIT && item.id !== current).map((item) => item.id)
+  return items
+    .filter((item) => !item.star && ++count > LIMIT && item.id !== current && item.id !== alternate)
+    .map((item) => item.id)
 }
 
 // Keep the history index small. Fetch PCM only for the take being auditioned.
@@ -104,7 +106,7 @@ export class Library {
     item.locks = locks
     this.write(item, null)
   }
-  put(id, hit, mini, locks) {
+  put(id, hit, mini, locks, current = id, alternate = null) {
     const prev = this.find(id)
     const s = hit.settings
     const serial =
@@ -124,13 +126,13 @@ export class Library {
       mini,
     }
     this.items = [item, ...this.items.filter((v) => v.id !== id)]
-    this.write(item, hit, prune(this.items, id))
+    this.write(item, hit, prune(this.items, current, alternate))
   }
-  toggle(id, current) {
+  toggle(id, current, alternate) {
     const item = this.find(id)
     if (!item) return
     item.star = !item.star
-    this.write(item, null, prune(this.items, current))
+    this.write(item, null, prune(this.items, current, alternate))
   }
   clear(current, alternate) {
     this.write(

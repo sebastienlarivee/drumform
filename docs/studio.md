@@ -48,6 +48,14 @@ The numeric targets can stay fixed while the new seed changes how the hit sounds
 
 **Settings** contains the attack or texture pass, kick bass targeting, cymbal tail, style seed, adapter selection, prompt interpretation and measurements. Plain leaves the base detail alone. Micro uses a predicted envelope in 16-sample cells to shape treble near the strike. Needle uses a learned attack pass there as well. The difference can be subtle, particularly on low kicks. See [controls](controls.md) for units and instrument defaults.
 
+## Appearance and agents
+
+Choose **Settings → Appearance** for Light, Dark or System. Studio remembers the theme on this device. System follows changes to the OS theme.
+
+To work with a [local MCP agent](../mcp/README.md), enable **Settings → Agents → Allow local agents** in one window. Close the dialog before asking for changes. Try asking the agent to shorten the selected snare at the same seed and put a variation on B. The original stays on A. Edits are silent unless the agent requests playback.
+
+Access is off by default. While enabled, trusted programs running under your account can read the editor and take history, including prompts, play audio and add variations. Turn it off to disconnect the window. The MCP host controls independent generation and access to its configured export folders.
+
 ## History, files and privacy
 
 - Reopening Studio restores the last completed take, its lock choices and the selected bank. Tagged WAVs and preset JSON files also remember the locks.

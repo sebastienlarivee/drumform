@@ -3,6 +3,7 @@ import { changeControl, clamp, DialBank, round, signed } from './controls.js'
 import { landmarks, targetSeconds } from './envelope.js'
 import { bindDrop, drag, modelKit, native, readRecipe, save } from './files.js'
 import { readLocks, flipLocks, freezeModel, nextSettings, editPrompt, soundKeys, fineKeys } from './locks.js'
+import { editorLink } from './agent.js'
 import { Library, preferences, remember } from './library.js'
 import { Auditions, RenderQueue } from './queue.js'
 import {
@@ -26,6 +27,12 @@ const copy = (value) => structuredClone(value)
 const nextSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 1
 const newId = () => crypto.randomUUID()
 const prefs = preferences()
+const systemDark = matchMedia('(prefers-color-scheme: dark)')
+function applyTheme() {
+  const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && systemDark.matches)
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+}
+applyTheme()
 const narrow = matchMedia('(max-width: 979px)')
 const scope = new Scope($('scope'), $('head'))
 const player = new Player(scope)
@@ -360,7 +367,7 @@ function commit(hit, sound) {
     current.id = newId()
     current.protect = false
   }
-  library.put(current.id, hit, thumbnail(sound), current.locks)
+  library.put(current.id, hit, thumbnail(sound), current.locks, current.id, reference?.id)
   rememberCurrent()
   setWave(sound)
   paint()
@@ -745,7 +752,7 @@ function showTakes(show) {
   if (show) repaintList()
 }
 function star(id) {
-  library.toggle(id, current?.id)
+  library.toggle(id, current?.id, reference?.id)
   if (current?.id === id && !library.find(id)?.star && reference?.id !== id) current.protect = false
   repaintList()
   showStatus()
@@ -976,6 +983,20 @@ function bindSettings() {
     (v) => change((s) => (s.styleSeed = v))
   )
   on('roll-style', () => change((s) => (s.styleSeed = nextSeed())))
+  const updateTheme = () => {
+    applyTheme()
+    scope.draw()
+    repaintList()
+  }
+  $('theme').value = prefs.theme || 'light'
+  $('theme').onchange = (event) => {
+    prefs.theme = event.target.value
+    remember(prefs)
+    updateTheme()
+  }
+  systemDark.addEventListener('change', () => {
+    if (prefs.theme === 'system') updateTheme()
+  })
   $('cadence').value = prefs.rate
   $('cadence').onchange = (e) => {
     prefs.rate = Number(e.target.value)
@@ -993,7 +1014,130 @@ function bindSettings() {
   $('about').textContent = 'Drumform v1 · ' + config.device.toUpperCase() + ' · 44.1 kHz · 24-bit PCM'
 }
 
-function switchSide(next) {
+// Reading a sound transfers its recipe and measurements, never a browsing
+// path or the audio bytes. Revisions protect the musician during a render.
+let editorStamp, editorVersion
+function version() {
+  const stamp = JSON.stringify([
+    seq,
+    current?.id,
+    current?.hit?.digest,
+    current?.locks,
+    current?.dirty,
+    side,
+    reference?.id,
+    library.find(current?.id)?.star,
+  ])
+  if (editorStamp !== stamp) {
+    editorStamp = stamp
+    editorVersion = newId()
+  }
+  return editorVersion
+}
+function sharedSound(id, hit, locks) {
+  const { inputs, measures, peak } = hit.proposal
+  return {
+    id,
+    model: hit.model,
+    settings: hit.settings,
+    digest: hit.digest,
+    proposal: { inputs, measures, peak },
+    marks: hit.meta.landmarks,
+    locks: readLocks(locks, hit.settings),
+    star: !!library.find(id)?.star,
+    embed: prefs.embed,
+  }
+}
+function editorBusy() {
+  return (
+    !clean() ||
+    !!gesture ||
+    !!document.querySelector('dialog[open]') ||
+    (document.hasFocus() &&
+      document.activeElement?.matches(
+        'input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'
+      ))
+  )
+}
+function editorState(request = {}) {
+  const result = {
+    revision: version(),
+    busy: !!editorBusy(),
+    comparison: reference ? side : null,
+    current: clean() ? sharedSound(current.id, current.hit, current.locks) : null,
+  }
+  if (request.limit) {
+    const list = library.items.filter((item) => !request.starred || item.star)
+    const start = Math.max(0, Math.trunc(request.offset) || 0)
+    result.total = list.length
+    result.takes = list
+      .slice(start, start + Math.min(12, Math.max(1, request.limit)))
+      .map(({ id, serial, kind, seed, prompt, star }) => ({ id, serial, kind, seed, prompt, star }))
+  }
+  return result
+}
+async function editorCommand(cmd, active) {
+  function guard() {
+    if (!active()) throw Error('The request expired. Read the editor again.')
+    if (cmd.revision !== version()) throw Error('The editor changed. Read the current take before applying.')
+    if (editorBusy()) throw Error('Studio is busy. Finish the edit or close the dialog first.')
+  }
+  if (cmd.op === 'state') return editorState(cmd)
+  if (cmd.op === 'take') {
+    const item = library.find(cmd.id)
+    if (!item) throw Error('This take is no longer in the library.')
+    const hit = await library.read(item.id)
+    if (!active() || library.find(item.id) !== item || item.digest !== hit.digest)
+      throw Error('The take changed. Read the list again.')
+    return sharedSound(item.id, hit, item.locks)
+  }
+  guard()
+  if (cmd.op === 'present') {
+    if (!['compare', 'select', 'add'].includes(cmd.mode)) throw Error('Unknown presentation mode.')
+    if (cmd.mode !== 'add' && reference)
+      throw Error('A/B is already in use. Add to Takes instead or close A/B.')
+    const kit = modelKit(cmd.model, config)
+    const hit = await api('render', { settings: cmd.settings, kit })
+    guard()
+    if (hit.digest !== cmd.digest) throw Error('The preview changed. Re-render it with this Studio engine.')
+    const sound = decode(hit.bytes, hit.meta.rate.origin)
+    const take = Object.assign(scene(hit.settings, kit, cmd.locks), {
+      hit,
+      sound,
+      proposal: hit.proposal,
+      dirty: false,
+    })
+    if (cmd.mode === 'compare') setReference(false)
+    library.put(take.id, hit, thumbnail(sound), take.locks, current.id, reference?.id)
+    if (cmd.mode === 'add') repaintList(true)
+    else {
+      stars = false
+      activate(take, false)
+    }
+    notify(
+      cmd.mode === 'compare' ? 'Agent variation on B. Your original is on A.' : 'Agent added a new take.',
+      null,
+      2400
+    )
+    return { added: take.id, ...editorState() }
+  }
+  if (cmd.op === 'play') play()
+  else if (cmd.op === 'stop') stop()
+  else if (cmd.op === 'locks') setLocks(readLocks(cmd.locks))
+  else if (cmd.op === 'star') {
+    if (typeof cmd.star !== 'boolean') throw Error('Choose whether to star this take.')
+    if (library.find(current.id)?.star !== cmd.star) star(current.id)
+  } else if (cmd.op === 'select') {
+    if (!reference || !['A', 'B'].includes(cmd.side)) throw Error('Choose an available A/B side.')
+    if (side !== cmd.side) {
+      if (reference.dirty) throw Error('The other side has a draft.')
+      switchSide(cmd.side, false)
+    }
+  } else throw Error('Unknown editor command.')
+  return editorState()
+}
+
+function switchSide(next, listen = true) {
   if (!reference || gesture) return
   if (next === side) {
     play()
@@ -1006,29 +1150,31 @@ function switchSide(next) {
   if (selected.hit && !library.find(selected.id)) {
     library.put(selected.id, selected.hit, thumbnail(selected.sound), selected.locks)
   }
-  activate(selected, true, true)
+  activate(selected, listen, true)
 }
 
-function bindCompare() {
-  on('compare', () => {
-    if (!clean()) return
-    const { hit, sound, kit, id, proposal } = current
-    reference = Object.assign(scene(hit.settings, kit, current.locks), {
-      id,
-      hit,
-      sound,
-      proposal,
-      dirty: false,
-      protect: true,
-    })
-    side = 'B'
-    paintSide()
+function setReference(show = true) {
+  if (!clean()) return
+  const { hit, sound, kit, id, proposal } = current
+  reference = Object.assign(scene(hit.settings, kit, current.locks), {
+    id,
+    hit,
+    sound,
+    proposal,
+    dirty: false,
+    protect: true,
+  })
+  side = 'B'
+  paintSide()
+  if (show)
     notify(
       'A stored. Edit B, then switch between versions. The selected version plays and saves.',
       null,
       3200
     )
-  })
+}
+function bindCompare() {
+  on('compare', () => setReference())
   on('hear-a', () => switchSide('A'))
   on('hear-b', () => switchSide('B'))
   on('unset-a', () => {
@@ -1105,6 +1251,7 @@ function bind() {
   bindKeys()
   bindSettings()
   bindCompare()
+  editorLink({ toggle: $('agents'), status: $('agent-status'), prefs, remember, execute: editorCommand })
   on('play', () => play())
   on('stop', stop)
   on('new', () => newTake())

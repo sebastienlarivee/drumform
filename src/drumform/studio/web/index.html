@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Drumform</title>
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="studio.css" />
@@ -559,6 +559,15 @@
         <button class="icon close" aria-label="Close settings" data-icon="close"></button>
       </header>
       <div class="dialog-body">
+        <h3>Appearance</h3>
+        <div class="row" data-help="Choose a light or dark instrument, or follow your system theme.">
+          <label for="theme">Theme</label>
+          <select id="theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system">System</option>
+          </select>
+        </div>
         <h3 id="model-title">Model</h3>
         <div class="row">
           <label for="kit">Kit</label>
@@ -646,6 +655,19 @@
         <p>
           Limits automatic retriggers as you drag. The latest change always gets a final preview. Space plays
           immediately.
+        </p>
+        <h3>Agents</h3>
+        <label
+          class="check"
+          data-help="Share this window with a local MCP client. Turn off to disconnect immediately."
+        >
+          <input type="checkbox" id="agents" />
+          Allow local agents
+        </label>
+        <p id="agent-status" role="status">Local agents cannot see this window.</p>
+        <p>
+          When enabled, agents on this computer can read prompts and take settings, audition hits and add
+          variations. One window at a time.
         </p>
         <h3>Files</h3>
         <label class="check">

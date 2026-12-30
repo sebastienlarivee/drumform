@@ -5,3 +5,6 @@ recursive-include training *.py *.md
 recursive-include tests *.py *.mjs
 recursive-include desktop *.cjs *.json *.md
 prune desktop/node_modules
+recursive-include mcp *.mjs *.py *.json *.md
+prune mcp/node_modules
+recursive-exclude mcp *.qa.mjs

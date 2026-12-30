@@ -1,6 +1,17 @@
 /* One desktop instrument. The take list and long dialogs scroll independently. */
 :root {
+  color-scheme: light;
   --paper: #fff;
+  --wave: #f5f7fa;
+  --wave-ink: #345bd7;
+  --grid: #e2e6ed;
+  --dim-wave: #8499e8;
+  --warm: #b95317;
+  --cap: #fafbfc;
+  --rim: #bdc3ce;
+  --track: #dadfe6;
+  --on-blue: #fff;
+  --on-ink: #fff;
   --ink: #202329;
   --sub: #626974;
   --faint: #797f89;
@@ -29,6 +40,31 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   accent-color: var(--blue);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #191b20;
+  --ink: #f1f3fa;
+  --sub: #b4bacc;
+  --faint: #a0a8bb;
+  --line: #323640;
+  --edge: #454c5c;
+  --panel: #21242b;
+  --wash: #2d313c;
+  --blue: #8ba9ff;
+  --press: #adc3ff;
+  --tint: #273555;
+  --wave: #121419;
+  --wave-ink: #88a9ff;
+  --grid: #2a2f38;
+  --dim-wave: #506798;
+  --warm: #ffaf76;
+  --cap: #23262e;
+  --rim: #555d70;
+  --track: #3b4050;
+  --on-blue: #111a31;
+  --on-ink: #191b20;
+  background: #101114;
 }
 * {
   box-sizing: border-box;
@@ -168,15 +204,15 @@ input[type='checkbox'] {
   border-radius: var(--round);
 }
 .primary {
-  color: white;
+  color: var(--on-blue);
   background-color: var(--blue);
 }
 button.primary:enabled:hover {
-  color: white;
+  color: var(--on-blue);
   background-color: var(--press);
 }
 button.primary:enabled:active {
-  background: #143aa9;
+  background: var(--press);
 }
 .secondary {
   background: var(--paper);
@@ -347,7 +383,7 @@ main {
 .kinds button[aria-pressed='true'],
 .kinds button[aria-pressed='true']:hover {
   background: var(--ink);
-  color: white;
+  color: var(--on-ink);
   border-color: var(--ink);
 }
 .prompt-row {
@@ -364,10 +400,10 @@ main {
 }
 #apply {
   background: var(--ink);
-  color: white;
+  color: var(--on-ink);
 }
 #apply:enabled:hover {
-  background: #40444b;
+  background: color-mix(in srgb, var(--ink) 85%, var(--paper));
 }
 .prompt-field {
   min-width: 0;
@@ -377,7 +413,7 @@ main {
   align-items: center;
   padding: 0 6px 0 16px;
   gap: 7px;
-  border: 1px solid #ccd0d7;
+  border: 1px solid var(--edge);
   border-radius: var(--round);
 }
 .prompt-field label {
@@ -399,7 +435,7 @@ main {
 }
 #ideas-button {
   background: var(--panel);
-  color: #444b55;
+  color: var(--ink);
   height: min(34px, 85%);
   padding: 0 9px 0 11px;
   font-size: 13px;
@@ -437,7 +473,7 @@ main {
   min-width: 0;
   text-align: right;
   font: 13px var(--mono);
-  color: #333a46;
+  color: var(--ink);
   border-radius: 4px;
 }
 .fader-number:is(:hover, :focus) {
@@ -455,7 +491,7 @@ input[type='range'] {
   margin: 0;
   touch-action: none;
   --slider-color: var(--blue);
-  --rail: #dfe2e8;
+  --rail: var(--track);
   background: linear-gradient(
       to right,
       var(--rail) var(--from, 0%),
@@ -480,7 +516,7 @@ input[type='range']::-moz-range-thumb {
   border: 2px solid var(--paper);
 }
 input[type='range']:hover {
-  --rail: #ccd1d9;
+  --rail: var(--rim);
 }
 #tune {
   background-image:
@@ -504,7 +540,7 @@ input[type='range']:hover {
 .wave {
   min-height: 0;
   position: relative;
-  background: #f5f7fa;
+  background: var(--wave);
   border: 1px solid var(--line);
   border-radius: var(--round);
   overflow: hidden;
@@ -547,11 +583,11 @@ input[type='range']:hover {
   top: 7px;
   right: 9px;
   font-size: 12px;
-  color: #5d6470;
+  color: var(--sub);
   border-radius: 4px;
   pointer-events: none;
   padding: 2px 5px;
-  background: #f5f7fade;
+  background: color-mix(in srgb, var(--wave) 87%, transparent);
 }
 #drag-hint {
   display: none;
@@ -587,11 +623,11 @@ input[type='range']:hover {
   width: 39px;
   height: 39px;
   background: var(--ink);
-  color: white;
+  color: var(--on-ink);
 }
 button.round:enabled:hover {
-  background: #414753;
-  color: white;
+  background: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  color: var(--on-ink);
 }
 #stop .ico {
   width: 16px;
@@ -648,7 +684,7 @@ button.round:enabled:hover {
   }
 }
 #save {
-  border-color: #ced2d9;
+  border-color: var(--edge);
 }
 #favorite {
   width: 37px;
@@ -663,7 +699,7 @@ button.round:enabled:hover {
 }
 .ab [aria-pressed='true'] {
   background: var(--ink);
-  color: white;
+  color: var(--on-ink);
 }
 #unset-a {
   width: 26px;
@@ -739,7 +775,7 @@ button.round:enabled:hover {
   top: 50%;
   transform: translateY(-50%);
   left: calc(100% + 1px);
-  color: #8a929f;
+  color: var(--faint);
   border-radius: 5px;
 }
 .dial-lock .ico {
@@ -796,7 +832,7 @@ button.round:enabled:hover {
 }
 .track,
 .level {
-  stroke: #dadfe6;
+  stroke: var(--track);
   stroke-width: 4;
   stroke-linecap: round;
   fill: none;
@@ -805,8 +841,8 @@ button.round:enabled:hover {
   stroke: var(--blue);
 }
 .cap {
-  fill: #fafbfc;
-  stroke: #bdc3ce;
+  fill: var(--cap);
+  stroke: var(--rim);
   stroke-width: 1.35;
 }
 .needle {
@@ -818,8 +854,8 @@ button.round:enabled:hover {
 .dial:hover .cap,
 .rotary:focus-visible .cap,
 .dial.moving .cap {
-  fill: #eff3ff;
-  stroke: #7290eb;
+  fill: var(--tint);
+  stroke: var(--blue);
 }
 .reading {
   display: flex;
@@ -903,7 +939,7 @@ button.round:enabled:hover {
 }
 /* History and contextual help */
 aside {
-  background: #fafbfc;
+  background: color-mix(in srgb, var(--panel) 60%, var(--paper));
   border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -946,13 +982,13 @@ h2 {
 }
 .take.current {
   background: var(--tint);
-  border-color: #d2dcfc;
+  border-color: color-mix(in srgb, var(--blue) 25%, var(--paper));
 }
 .take:hover:not(.current) {
   background: var(--wash);
 }
 .take.current .take-title {
-  color: #234abc;
+  color: var(--blue);
 }
 .take .listen {
   width: clamp(44px, 4.5vw, 64px);
@@ -1035,7 +1071,7 @@ footer {
   padding: 0 var(--pad);
   border-top: 1px solid var(--line);
   font-size: 13px;
-  color: #515966;
+  color: var(--sub);
 }
 footer .ico {
   width: 16px;
@@ -1110,7 +1146,7 @@ footer:has(#notice:not([hidden])) #help {
 #drop {
   pointer-events: none;
   z-index: 6;
-  background: #f1f4ffef;
+  background: color-mix(in srgb, var(--tint) 95%, transparent);
   position: fixed;
   inset: 14px;
   border: 2px dashed var(--blue);
@@ -1245,7 +1281,7 @@ dt {
 }
 #guide p {
   font-size: 14px;
-  color: #434951;
+  color: var(--sub);
 }
 
 /* Smaller desktop windows. Narrow hosts use an overlay for history. */
@@ -1489,8 +1525,8 @@ dt {
 }
 
 #envelope[aria-pressed='true'] {
-  color: #9d471a;
-  background: #fff0e6;
+  color: var(--warm);
+  background: color-mix(in srgb, var(--warm) 12%, var(--paper));
 }
 #envelope .ico {
   width: 19px;

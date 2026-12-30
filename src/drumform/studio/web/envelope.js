@@ -93,7 +93,8 @@ export function traceLevel(ctx, sound, box, overlay) {
     const value = contour[from] + (t - from) * (contour[Math.ceil(t)] - contour[from])
     return mid - amplitude * value
   }
-  const accent = '#b95317'
+  const { paint } = box
+  const accent = paint('warm')
   ctx.save()
   ctx.scale(scale, scale)
   ctx.beginPath()
@@ -101,7 +102,7 @@ export function traceLevel(ctx, sound, box, overlay) {
   for (let x = 0; x < w; x += 0.75) ctx.lineTo(x, at((x / w) * frames))
   ctx.lineJoin = 'round'
   ctx.lineWidth = 3.7
-  ctx.strokeStyle = 'rgba(255,255,255,.94)'
+  ctx.strokeStyle = paint('wave')
   ctx.stroke()
   ctx.lineWidth = 1.9
   ctx.strokeStyle = accent
@@ -121,23 +122,23 @@ export function traceLevel(ctx, sound, box, overlay) {
     const x = xs[i],
       y = at(marks[i])
     const selected = overlay.name === landmarks[i]
-    const color = selected ? accent : '#4c5564'
+    const color = selected ? accent : paint('ink')
     const labelX = left[i] + sizes[i] / 2
     ctx.beginPath()
     ctx.moveTo(x, y)
     ctx.lineTo(x, Math.max(y, line - 15))
     ctx.lineTo(labelX, line - 8)
-    ctx.strokeStyle = selected ? '#ca6325' : '#747d8b99'
+    ctx.strokeStyle = selected ? accent : paint('rim')
     ctx.lineWidth = selected ? 1.35 : 1
     ctx.stroke()
     ctx.beginPath()
     ctx.arc(x, y, selected ? 4.4 : 3.4, 0, 2 * Math.PI)
     ctx.fillStyle = accent
     ctx.fill()
-    ctx.strokeStyle = '#fff'
+    ctx.strokeStyle = paint('paper')
     ctx.lineWidth = 1.6
     ctx.stroke()
-    ctx.fillStyle = '#f5f7faed'
+    ctx.fillStyle = paint('wave')
     ctx.fillRect(left[i] - 3, line - 7, sizes[i] + 6, 14)
     ctx.fillStyle = color
     ctx.fillText(labels[i], left[i], line)
@@ -147,14 +148,14 @@ export function traceLevel(ctx, sound, box, overlay) {
   if (overlay.target != null) {
     const requested = ((overlay.target * buffer.sampleRate + origin) * w) / frames
     const x = clamp(requested, 1.5, w - 1.5)
-    ctx.strokeStyle = '#2e384f'
+    ctx.strokeStyle = paint('ink')
     ctx.setLineDash([3, 3])
     ctx.lineWidth = 1.5
     ctx.beginPath()
     ctx.moveTo(x, 3)
     ctx.lineTo(x, line - 10)
     ctx.stroke()
-    ctx.fillStyle = '#2e384f'
+    ctx.fillStyle = paint('ink')
     ctx.beginPath()
     ctx.moveTo(x - 4, 0)
     ctx.lineTo(x + 4, 0)

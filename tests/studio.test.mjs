@@ -117,6 +117,7 @@ test('a late result cannot be treated as the current revision', async () => {
 test('older stars survive the recent take limit', () => {
   const rows = Array.from({ length: 42 }, (_, id) => ({ id, star: id === 1 || id === 41 }))
   assert.deepEqual(prune(rows, 40), [33, 34, 35, 36, 37, 38, 39])
+  assert.deepEqual(prune(rows, 40, 39), [33, 34, 35, 36, 37, 38])
 })
 
 const request = () => ({

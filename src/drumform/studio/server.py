@@ -17,6 +17,7 @@ from time import monotonic
 import traceback
 import webbrowser
 
+from .link import StudioLink
 from .. import CLASSES, RATE, __version__
 from ..weights import MANIFEST_SHA256
 
@@ -251,7 +252,14 @@ class Handler(BaseHTTPRequestHandler):
             or self.headers.get_content_type() != "application/json"
         ):
             return self.reply(403, {"error": "Open the local instrument"})
-        if self.path not in ("/api/render", "/api/plan", "/api/install", "/api/stop"):
+        if self.path not in (
+            "/api/render",
+            "/api/plan",
+            "/api/install",
+            "/api/stop",
+            "/api/editor",
+            "/api/agent",
+        ):
             return self.reply(404, {"error": "Not found"})
         try:
             n = int(self.headers.get("Content-Length", "0"))
@@ -264,11 +272,39 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(raw)
         except (OSError, ValueError, RecursionError):
             return self.reply(400, {"error": "Use a small, valid settings object"})
+        if self.path in ("/api/editor", "/api/agent"):
+            return self.link(data)
         if self.path == "/api/stop":
             self.reply(200, {"ok": True})
             self.server.shutdown()
             return
         self.invoke(self.path.split("/")[-1], data)
+
+    def link(self, data):
+        if not isinstance(data, dict):
+            return self.reply(400, {"error": "Check the link request"})
+        origin = self.headers.get("Origin")
+        editor = self.path == "/api/editor"
+        if (editor and not origin) or (not editor and origin is not None):
+            return self.reply(403, {"error": "Use the local editor or stdio adapter"})
+        if not self.server.connections.acquire(False):
+            return self.reply(429, {"error": "Studio link is busy"})
+        try:
+            if editor:
+                result = self.server.link.receive(data)
+            else:
+                result = self.server.link.call(
+                    self.headers.get("X-Drumform-Key", ""), data
+                )
+            self.reply(200, result)
+        except PermissionError:
+            self.reply(403, {"error": "Enable local agents in Studio settings."})
+        except (ValueError, RecursionError):
+            self.reply(400, {"error": "Invalid editor request"})
+        except OSError:
+            self.reply(503, {"error": "Studio could not create the local agent key."})
+        finally:
+            self.server.connections.release()
 
     def invoke(self, action, data):
         if not self.server.slots.acquire(False):
@@ -303,6 +339,8 @@ class Server(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", args.port), Handler)
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.slots = BoundedSemaphore(6)
+        self.connections = BoundedSemaphore(5)
+        self.link = StudioLink(kit_folder().parent / "agents", self.server_port)
         self.worker = Worker(args)
         self.sweep = None
 
@@ -316,6 +354,8 @@ class Server(ThreadingHTTPServer):
             self.sweep = self.pool.submit(self.worker.expire)
 
     def server_close(self):
+        if hasattr(self, "link"):
+            self.link.close()
         if hasattr(self, "pool"):
             self.pool.shutdown(wait=True, cancel_futures=True)
         super().server_close()

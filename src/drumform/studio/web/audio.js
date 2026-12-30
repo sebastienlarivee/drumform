@@ -172,7 +172,16 @@ function trace(ctx, peaks, width, height, color) {
 
 export function drawThumbnail(canvas, peaks, current) {
   const box = setup(canvas)
-  if (box) trace(box.ctx, peaks, box.width, box.height, current ? '#3158d6' : '#707783')
+  if (box)
+    trace(
+      box.ctx,
+      peaks,
+      box.width,
+      box.height,
+      getComputedStyle(canvas)
+        .getPropertyValue(current ? '--blue' : '--sub')
+        .trim()
+    )
 }
 
 export class Scope {
@@ -201,6 +210,8 @@ export class Scope {
     const box = setup(this.canvas)
     if (!box || !this.sound) return
     const { ctx, width, height, scale } = box
+    const styles = getComputedStyle(this.canvas)
+    const paint = (key) => styles.getPropertyValue('--' + key).trim()
     const { duration } = this.sound
     const span = height - Math.round(15 * scale)
     const ticks = Math.max(3, Math.floor(width / (86 * scale)))
@@ -210,18 +221,18 @@ export class Scope {
     for (let i = 0; i * step < duration; i++) {
       const x = Math.round(((this.sound.origin / this.sound.buffer.sampleRate + i * step) / duration) * width)
       if (i > 0) {
-        ctx.fillStyle = '#e2e6ed'
+        ctx.fillStyle = paint('grid')
         ctx.fillRect(x, 0, 1, span)
       }
       if (x + 40 * scale < width) {
-        ctx.fillStyle = '#717886'
+        ctx.fillStyle = paint('sub')
         const label = duration > 1 ? `${+(i * step).toFixed(3)} s` : `${Math.round(i * step * 1000)} ms`
         ctx.fillText(label, x + 5 * scale, height - 5 * scale)
       }
     }
     if (this.cache?.length !== width * 2) this.cache = envelope(this.sound, width)
-    trace(ctx, this.cache, width, span, this.overlay ? '#8499e8' : '#345bd7')
-    if (this.overlay) traceLevel(ctx, this.sound, { width, height: span, scale }, this.overlay)
+    trace(ctx, this.cache, width, span, paint(this.overlay ? 'dim-wave' : 'wave-ink'))
+    if (this.overlay) traceLevel(ctx, this.sound, { width, height: span, scale, paint }, this.overlay)
   }
   position(seconds) {
     this.head.hidden = !this.sound || seconds == null || seconds > this.sound.duration
