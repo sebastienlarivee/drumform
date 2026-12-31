@@ -44,6 +44,23 @@ class ModelIntegration(unittest.TestCase):
             x = e.plan("kick", 425, "heavy warehouse techno", **changes)
             self.assertEqual(x["proposal"]["inputs"], neutral["proposal"]["inputs"])
 
+    def test_soft_attack_prompts(self):
+        e = self.engine
+        for key in ("kick", "perc"):
+            locked = e.plan(key, 450)["proposal"]["inputs"]
+            for phrase in ("pillowy attack", "padded", "not clicky"):
+                with self.subTest(instrument=key, prompt=phrase):
+                    p = e.plan(key, 450, phrase, frozen=locked)
+                    self.assertEqual(p["proposal"]["inputs"], locked)
+                    self.assertTrue(p["interpretation"]["matched"])
+                    self.assertTrue(
+                        any(
+                            "soft, smooth and clean" in note
+                            for note in p["interpretation"]["notes"]
+                        )
+                    )
+                    json.dumps(p, allow_nan=False)
+
     def test_seed_cache_is_private_and_reusable(self):
         e = self.engine
         e.clear()

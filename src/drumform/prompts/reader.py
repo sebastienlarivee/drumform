@@ -167,7 +167,7 @@ class Anchors:
         idx = self.profiles.index["trait/clicky"]
         if q[idx] >= -1.0e-7:
             return old
-        support = self.profiles.support[k, idx, 5]
+        support = self.profiles.trust[k, idx]
         if support <= 0:
             return old
         alt = self.profiles.direction(k, "soft smooth clean")
