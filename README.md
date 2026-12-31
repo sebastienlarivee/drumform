@@ -4,11 +4,13 @@
 
 [Try Studio in your browser](https://huggingface.co/spaces/sebastienlarivee/drumform) · [Run locally](#first-hit) · [Model weights](https://huggingface.co/sebastienlarivee/drumform-v1) · [Architecture](#architecture) · [Fine-tuning](training/README.md) · [MCP](mcp/README.md)
 
-[![Drumform Studio showing a snare, its waveform and the twelve Sound controls](docs/studio.png)](https://huggingface.co/spaces/sebastienlarivee/drumform)
+**Sound on.** Every hit in this 58-second demo was made with Drumform.
+
+https://github.com/user-attachments/assets/0d033ba3-341a-4c43-9fb6-efb9e38f66bc
 
 ## First hit
 
-In the [Hugging Face Space](https://huggingface.co/spaces/sebastienlarivee/drumform), pick an instrument and press **Space** to hear the example. Try *short papery snare in a small room*, then press **Enter**. Fresh renders use the shared ZeroGPU queue. You can replay examples and saved takes without using GPU time.
+In the [Hugging Face Space](https://huggingface.co/spaces/sebastienlarivee/drumform), pick an instrument and press **Space** to hear the example. Try *short papery snare in a small room*, then press **Enter**. Fresh renders use the shared ZeroGPU queue. If you hit the guest limit, sign in to Hugging Face or run locally. You can replay examples and saved takes without using GPU time.
 
 For the local app, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/). These commands start Studio on CPU.
 
@@ -29,6 +31,8 @@ uv run --locked --no-default-groups --group cu126 drumform studio --device cuda 
 Keep the group flags on subsequent GPU commands. For another compatible PyTorch build, use a Python 3.11 or 3.12 environment with that build installed and run `python -m pip install -e .` there.
 
 ## Shape a sound
+
+[![Drumform Studio showing a snare, its waveform and the twelve Sound controls](docs/studio.png)](https://huggingface.co/spaces/sebastienlarivee/drumform)
 
 - **Live** previews edits as you drag. The local app can render continuously. On the Space, Live waits for you to release a dial or pause typing. Leave Live off to make several edits before pressing **Apply**.
 - **Prompt strength** sets the influence of the text. Turn **Prompt → knobs** down to zero to try another style without moving the starting controls.
