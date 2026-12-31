@@ -4,7 +4,7 @@
 
 Start with a folder of isolated kicks you have permission to use. Try a consistent small kit first. Reserve a few sounds for listening before training. Use a single drum type per adapter. The code uses the folder contents and selected instrument only. No captions or naming convention are required.
 
-From the code checkout, keep the [matching bundle](../docs/model-format.md) beside it or set `DRUMFORM_MODEL_DIR`. Place your own WAVs directly inside `my-kicks`. Use new output paths for each run.
+Start from the [code checkout](../README.md#first-hit) and place your WAVs directly inside `my-kicks`. The first run downloads the public weights automatically. For offline use, [prefetch the bundle](../docs/model-format.md#locating-the-bundle) or set `DRUMFORM_MODEL_DIR`. Use new output paths for each run.
 
 ```sh
 uv run --locked python training/finetune.py kick ./my-kicks kick-kit.safetensors --steps 100 --batch 4
@@ -19,9 +19,11 @@ For a quick check, replace `--steps 100 --batch 4` with `--device cpu --batch 1 
 3. Training adapts the selected instrument's 704-dimensional embedding and a shared 64-dimensional timbre code. The known-style flag is set. Only those 768 numbers are exported. This approach avoids needing a dataset of residual style labels.
 4. At inference, use `--adapter` or `Engine(adapter=("kick", "kick-kit.safetensors"))`. Its tag delta changes the selected instrument embedding. Its style code supplies a fixed timbre. Compare several seeds at matched settings, check for copied training sounds and listen for loss of variety. The default base command samples its own style. The adapter sets a fixed style, so omit `--style-seed`.
 
-This adapter targets the mono body. It will not learn new words or a kit's stereo image and long tails. A two-step test on a generated hit verified that an adapter can be trained, loaded and used to change the output. It says nothing about how a specific kit will sound.
+This adapter targets the mono body. It will not learn new words or a kit's stereo image and long tails. A two-step run checks the training and loading path. Judge the kit by listening to held-out examples across several seeds.
 
 ## How the original backbone was trained
+
+[Architecture diagram](../docs/architecture.png) · [Signal path](../docs/model-format.md#from-a-phrase-to-a-wav)
 
 The example above is a small adaptation. The original training run optimized the whole network. The architecture in [model.py](../src/drumform/model.py), [signal transforms](../src/drumform/dsp/) and the [velocity loss](../src/drumform/learning.py) are included so you can replace the dataset and conditioning pipeline.
 

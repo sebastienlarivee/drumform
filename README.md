@@ -1,66 +1,64 @@
 # Drumform
 
-Synthesize drum one-shots at 44.1 kHz. Choose **kick, snare, clap, hat, cymbal or perc**, type a description, then keep the seed fixed while you sculpt the hit.
+**An open-source neural drum synthesizer.** Describe a sound, keep the seed fixed and turn the knobs to shape the same hit. Drumform makes kicks, snares, claps, hi-hats, cymbals and percussion as 44.1 kHz, 24-bit WAVs.
 
-This repository includes Studio, the Python engine, command-line tools, an optional desktop window and a local MCP server. The [Drumform v1 model](https://huggingface.co/sebastienlarivee/drumform-v1) contains the weights and text assets.
+[Try Studio in your browser](https://huggingface.co/spaces/sebastienlarivee/drumform) · [Run locally](#first-hit) · [Model weights](https://huggingface.co/sebastienlarivee/drumform-v1) · [Architecture](#architecture) · [Fine-tuning](training/README.md) · [MCP](mcp/README.md)
+
+[![Drumform Studio showing a snare, its waveform and the twelve Sound controls](docs/studio.png)](https://huggingface.co/spaces/sebastienlarivee/drumform)
 
 ## First hit
 
-With [uv](https://docs.astral.sh/uv/) installed, clone the code and enter the project folder.
+In the [Hugging Face Space](https://huggingface.co/spaces/sebastienlarivee/drumform), pick an instrument and press **Space** to hear the example. Try *short papery snare in a small room*, then press **Enter**. Fresh renders use the shared ZeroGPU queue. You can replay examples and saved takes without using GPU time.
+
+For the local app, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/). These commands start Studio on CPU.
 
 ```sh
 git clone https://github.com/sebastienlarivee/drumform.git
 cd drumform
-```
-
-**Private preview.** You need access to both repositories. If you have not signed in to Hugging Face on this machine, run `uv run --locked huggingface-cli login` once with a token that can read the model. An existing Hub login or `HF_TOKEN` also works. Skip this step if you have a complete local model.
-
-```sh
 uv run --locked drumform studio --open
 ```
 
-This installs the locked CPU environment and opens Studio in your browser. The first hit downloads about 511 MiB from the [pinned model revision](https://huggingface.co/sebastienlarivee/drumform-v1/tree/82954d8879a22158f3d300ffc2cbf0b4523b1cc8) and verifies the files. Press **Space** to hear it. Turn on **Live** and drag a knob to shape the same hit.
+Studio opens at [127.0.0.1:8788](http://127.0.0.1:8788/). The first render downloads and verifies about 511 MiB of [model files](https://huggingface.co/sebastienlarivee/drumform-v1/tree/82954d8879a22158f3d300ffc2cbf0b4523b1cc8) automatically. No Hugging Face login is needed. The first hit for each instrument takes longer while Drumform builds its transform cache.
 
-To prefetch the model or render from the command line, run
+**NVIDIA GPU.** On Windows or Linux with a CUDA 12.6-compatible driver, use this command in the checkout instead.
 
 ```sh
-uv run --locked drumform fetch
+uv run --locked --no-default-groups --group cu126 drumform studio --device cuda --open
+```
+
+Keep the group flags on subsequent GPU commands. For another compatible PyTorch build, use a Python 3.11 or 3.12 environment with that build installed and run `python -m pip install -e .` there.
+
+## Shape a sound
+
+- **Live** previews edits as you drag. The local app can render continuously. On the Space, Live waits for you to release a dial or pause typing. Leave Live off to make several edits before pressing **Apply**.
+- **Prompt strength** sets the influence of the text. Turn **Prompt → knobs** down to zero to try another style without moving the starting controls.
+- **New take** rolls a fresh seed. Lock individual knobs or use **Freeze knobs** to carry their values across takes. **Set A** keeps a reference for comparison.
+- **Save WAV** embeds the prompt and settings by default. Drop a tagged Drumform WAV back into Studio to restore the recipe. Plain WAVs and files stripped of their metadata cannot restore settings. Turn off embedding when sharing audio without the prompt.
+
+The [Studio guide](docs/studio.md) covers timing, tuning, fine edits, take history and shortcuts. The [desktop window](desktop/README.md) adds native drag into a sampler, DAW or folder. The optional [local MCP server](mcp/README.md) lets an agent audition variations privately and put a favorite on B for comparison.
+
+## Architecture
+
+![The prompt, eleven sound controls and seeded noise feed coupled time and frequency streams. Lapped cosine synthesis, detail, tail and stereo width turn the result into a 44.1 kHz WAV.](docs/architecture.png)
+
+Drumform v1 uses flow matching without a learned audio autoencoder. The full system has about **132M parameters**, including text conditioning and the specialist models. The **110M-parameter generator** runs 32 sampling steps. Its time and frequency streams exchange information after blocks 4, 8 and 12 of 16.
+
+Eleven controls guide the mono sound. The twelfth, **Width**, acts during stereo synthesis. Fine edits and Tune work on the rendered audio, so the local engine can reuse the same hit. See the [signal path](docs/model-format.md#from-a-phrase-to-a-wav), [network](src/drumform/model.py) and [training recipe](training/README.md#how-the-original-backbone-was-trained).
+
+## Command line
+
+Run these from the checkout. Use new output filenames for each run.
+
+```sh
 uv run --locked drumform render snare snare.wav --seed 701 --prompt "short papery snare in a small room" --save-preset snare.json
-```
-
-The first sound for each instrument takes longer while Drumform calculates and caches its transform. A single Python process can reuse both the model and the last hit.
-
-**NVIDIA GPU** on Windows or Linux with a driver compatible with CUDA 12.6
-
-```sh
-uv run --locked --no-default-groups --group cu126 drumform render hat hat.wav --device cuda --seed 310 --prompt "tight closed hat with a woody tick"
-```
-
-Keep the same group flags on subsequent GPU commands. To use a different compatible PyTorch build, install it in a Python 3.11 or 3.12 environment and run `python -m pip install -e .` in that environment. The locked setup uses Python 3.11 by default.
-
-**Offline use.** After the first download, `uv run --locked drumform --offline fetch` verifies the cached model. For a separate [model bundle](docs/model-format.md), set `DRUMFORM_MODEL_DIR`, pass `--model-dir`, or keep a complete `drumform-v1` folder beside the source checkout. A Git clone of the model needs Git LFS. The offline flag covers model access. Installing missing Python packages can still require a network connection.
-
-## Open the instrument
-
-Run `uv run --locked drumform studio --open` for CPU, or use the CUDA group above.
-
-```sh
-uv run --locked --no-default-groups --group cu126 drumform studio --open
-```
-
-Pick a drum, enter a prompt and press Space to audition it. Drag knobs to shape the same seed. **New take** rolls a different seed and gives unlocked knobs a fresh start. Use a dial’s padlock or **Freeze knobs** to carry values across takes. **Star** a version to protect it in the local take history. [Studio controls and shortcuts](docs/studio.md) cover Live mode, the level curve, A/B comparison, fine edits and recall. The [optional desktop window](desktop/README.md) supports dragging a WAV onto a DAW or into a folder.
-
-Choose a light, dark or system theme in **Settings**. The [optional MCP server](mcp/README.md) lets an agent generate and audition variations privately. Enable **Allow local agents** in Studio to let an agent work from the selected hit and put its edit on B for comparison.
-
-## Play with the result
-
-```sh
 uv run --locked drumform recall snare.wav recalled.wav
 uv run --locked drumform render snare alternate.wav --seed 701 --freeze-from snare.json --prompt "dusty roomy backbeat" --tone air=2
 uv run --locked drumform render snare lower.wav --seed 701 --prompt "short papery snare in a small room" --semitones -2 --keep-envelope --timing decay=-15
 ```
 
-CLI renders use new paths. By default Studio and the render and recall commands embed the prompt and generation settings in the WAV. Drop a tagged WAV or JSON preset into Studio to recall its controls. Use `--plain-wav` to export audio without the recipe. To inspect the proposed controls without rendering, run `uv run --locked drumform plan perc --prompt "woody conga"`.
+Use `--plain-wav` to omit the recipe. To inspect the proposed controls without rendering, run `uv run --locked drumform plan perc --prompt "woody conga"`.
+
+**Offline use.** Run `uv run --locked drumform fetch` while connected. Then `uv run --locked drumform --offline fetch` verifies the cached files. For a [separate bundle](docs/model-format.md), use `DRUMFORM_MODEL_DIR`, `--model-dir` or a sibling `drumform-v1` directory. A Git clone of the weights requires Git LFS. The offline flag covers model access. Installing Python packages can still require a network connection.
 
 ## Python
 
@@ -72,27 +70,24 @@ request = starter("cymbal")
 hit = engine.render(**request)
 hit.save("ride.wav", embed=True)
 
-# Reuse the seed and move one control. Pitch and fine EQ reuse the cached hit.
+# Pitch and fine EQ can reuse the cached hit.
 shifted = engine.render(**request, semitones=-2, keep_envelope=True, tone={"air": -2})
 shifted.save("ride-lower.wav")
 
-# Freeze the proposed sound shape while trying another description.
+# Keep the proposed sound shape while trying a new phrase.
 controls = hit.info["proposal"]["inputs"]
 alternate = engine.render("cymbal", request["seed"], "bright crash", frozen=controls)
 alternate.save("crash.wav")
 ```
 
-The same seed fixes the noise sources. Prompt changes can still alter the identity of the sound. Keep the actual WAV when exact playback matters across devices or software versions.
+`Hit.save` writes plain audio unless you pass `embed=True`. A fixed seed holds the noise sources steady. Keep the original WAV for exact playback across devices and versions. See [controls and Python API](docs/controls.md) and [examples](examples/).
 
-## More
+## Training and tests
 
-- [Controls and Python API](docs/controls.md) covers prompts, fixed controls, live tuning and preset recall.
-- [Model format](docs/model-format.md) explains verification, caching and the signal path.
-- [Training and fine-tuning](training/README.md) includes a small adapter example, the generator architecture and the velocity loss.
-- [Examples](examples/) show how to use one loaded engine.
+[Adapt one instrument to your own WAVs](training/README.md) or inspect the [velocity loss](src/drumform/learning.py). The example trains a small adapter while leaving the base model unchanged.
 
-Run `uv run --locked python -m unittest discover -s tests` for offline tests. Set `DRUMFORM_MODEL_DIR` to include real renders, control changes and preset replay. The integration tests default to CPU. Set `DRUMFORM_TEST_DEVICE=cuda` with the CUDA environment to exercise GPU replay. Run `node --test tests/studio.test.mjs` with Node 22.12 or newer for the UI logic and file tests.
+Run `uv run --locked python -m unittest discover -s tests` for offline tests. Set `DRUMFORM_MODEL_DIR` to include real renders, control changes and preset replay. The integration tests default to CPU. Set `DRUMFORM_TEST_DEVICE=cuda` with the CUDA environment to exercise GPU replay. Use `node --test tests/studio.test.mjs` with Node 22.12 or newer for Studio logic and file tests.
 
 ## License
 
-Original code is released under the [MIT license](LICENSE). Model weights carry their own license and notices. [Third-party components](THIRD_PARTY.md) retain their original licenses. No training audio is included.
+Original [code](LICENSE) and [Drumform v1 weights](https://huggingface.co/sebastienlarivee/drumform-v1/blob/main/LICENSE) are available under MIT. [Third-party components](THIRD_PARTY.md) retain their original licenses. Training audio is excluded.

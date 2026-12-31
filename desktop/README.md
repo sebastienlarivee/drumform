@@ -4,9 +4,10 @@ The desktop window uses the local Studio interface. It adds a native file drag f
 
 ## Start
 
-Set up the model and Python environment in the parent checkout using the [main README](../README.md). Keep the desired CPU or CUDA environment in `.venv`. Install Node.js 22.12 or newer and run these commands from the checkout.
+Install [uv](https://docs.astral.sh/uv/) and Node.js 22.12 or newer. From the [Drumform checkout](../README.md#first-hit), create the Python environment and fetch the public weights before starting the window. For CUDA, replace the first command with `uv run --locked --no-default-groups --group cu126 drumform fetch`. Keep that environment in `.venv`.
 
 ```sh
+uv run --locked drumform fetch
 cd desktop
 npm ci
 npm start
@@ -25,7 +26,7 @@ An optional `--engine-command=PATH` switch accepts a trusted local JSON file con
 - The default WAV contains the prompt and generation settings. Disable metadata in Settings for plain audio. [Playing Studio](../docs/studio.md) covers recall and local take history.
 - The window uses an isolated, sandboxed renderer. The preload bridge handles saving, dragging the generated file and opening the drag folder. It provides no general filesystem or process API.
 
-This source setup is for development. A distributable installer and code signing are separate release steps.
+The v1 desktop window runs from source. For a no-install preview, [try the Space](https://huggingface.co/spaces/sebastienlarivee/drumform). Native file dragging requires the desktop window.
 
 ## Application icon
 

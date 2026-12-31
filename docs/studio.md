@@ -2,6 +2,8 @@
 
 Studio runs the same Drumform v1 engine as the Python and command-line interfaces. The first hit uses an editable example. Click the waveform or press **Space** to hear it. Studio does not autoplay on launch.
 
+[Try the hosted Space](https://huggingface.co/spaces/sebastienlarivee/drumform) to audition six examples or queue a new render. The Space uses shared GPU time and applies Live changes on release or after a pause. The controls below describe the local app.
+
 ## Start locally
 
 Follow the [model setup](../README.md#first-hit) first. From the source checkout, run one of these commands.

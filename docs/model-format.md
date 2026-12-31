@@ -4,7 +4,7 @@ The `drumform` package contains the Python implementation. A separate `drumform-
 
 ## Locating the bundle
 
-`drumform --offline fetch` verifies a local copy and prints its directory. The engine looks for an explicit `folder` argument or `--model-dir` first, then `DRUMFORM_MODEL_DIR`. An explicit path is authoritative. An incomplete local override raises an error.
+From the [source checkout](../README.md#first-hit), `uv run --locked drumform fetch` downloads the public weights without a login. Run `uv run --locked drumform --offline fetch` to verify a local copy and print its directory. The engine looks for an explicit `folder` argument or `--model-dir` first, then `DRUMFORM_MODEL_DIR`. An explicit path is authoritative. An incomplete local override raises an error.
 
 With no override, a source checkout can use a sibling `drumform-v1` directory. Otherwise the [loader](../src/drumform/weights.py) uses the [pinned Hub revision](https://huggingface.co/sebastienlarivee/drumform-v1/tree/82954d8879a22158f3d300ffc2cbf0b4523b1cc8). A custom `Release` specifies the Hub repository ID, full 40-character commit and matching SHA-256 digest of `manifest.json`.
 
@@ -34,9 +34,13 @@ If validation fails, check the path and revision. With an LFS checkout, run `git
 
 ## From a phrase to a WAV
 
+[![Drumform v1 signal path, from the prompt, controls and noise to audio](architecture.png)](architecture.svg)
+
+The full pipeline has approximately 132M parameters. It uses fixed signal transforms and seeded high-frequency synthesis in place of a learned audio autoencoder. The transforms use a different [partition](../src/drumform/dsp/basis_grid.py) for each instrument, with short windows around the strike.
+
 1. [Prompt interpretation](../src/drumform/prompts/) combines static text embeddings, term features and the selected instrument. A seeded prior proposes a sound shape. The phrase can move that proposal and provide additional timbre and tone conditioning. Apply the user's overrides last.
-2. The [generator](../src/drumform/model.py) predicts a velocity field. [Core](../src/drumform/core.py) takes 32 rotational sampling steps on 256 frames of 52 channels. Its 110,038,067 parameters belong to the main network alone. The sampler uses separate noise streams so changing a control can preserve the same underlying draw.
-3. The [decoder](../src/drumform/finish/decode.py) reconstructs a 32,768-sample mono prefix from the generated fields and applies the selected detail pass. The trigger is at sample 256, about 5.8 ms after the start.
+2. The [generator](../src/drumform/model.py) predicts a velocity field. [Core](../src/drumform/core.py) takes 32 rotational sampling steps on 256 frames of 52 channels. The generator has 110,038,067 parameters. Two streams of 16 blocks combine dilated convolutions and self-attention. After blocks 4, 8 and 12 the streams share information through bidirectional cross-attention. The sampler uses separate noise streams so changing a control can preserve the same underlying draw.
+3. The [synthesis stage](../src/drumform/finish/decode.py) combines signed low-frequency coefficients, generated energy profiles and seeded detail using a lapped cosine transform. It builds the first 32,768 mono samples and applies the selected attack or treble pass. The trigger is at sample 256, about 5.8 ms after the start.
 4. The [finisher](../src/drumform/finish/render.py) extends the decay, optionally tunes the kick and constructs stereo around the mono signal. Fine edits and playback transposition operate on the rendered sound. Generation outputs 24-bit WAV at 44.1 kHz.
 
 `drumform core` exposes a short mono preview for development. Use `drumform render` or [Engine](../src/drumform/engine.py) for finished hits.

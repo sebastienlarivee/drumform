@@ -12,9 +12,10 @@ The first request uses the optional Studio connection. The second works with the
 
 ## Install
 
-Start with the [engine and local model](../README.md#first-hit). Install Node.js 22.16 or newer. In the source checkout run
+Use the [local engine](../README.md#first-hit) and Node.js 22.16 or newer. The hosted Space has no MCP endpoint. Run these commands from the checkout to prepare the offline worker. For CUDA, use `uv run --locked --no-default-groups --group cu126 drumform fetch` for the first command.
 
 ```sh
+uv run --locked drumform fetch
 cd mcp
 npm ci --ignore-scripts
 ```
@@ -31,7 +32,7 @@ PowerShell, from that same directory
 codex mcp add drumform -- node (Resolve-Path -LiteralPath .\server.mjs).Path
 ```
 
-Restart the client or open a new session and check for `engine_info`. Other MCP hosts can launch a local stdio process with this configuration. Replace paths with your own. The worker runs offline. First run `uv run --locked drumform fetch` from the project root. The Python and model overrides are optional when the checkout has its own `.venv` and the model is cached or available in a sibling `drumform-v1` folder.
+Restart the client or open a new session and check for `engine_info`. Other MCP hosts can launch a local stdio process with this configuration. Replace paths with your own. The Python and model overrides are optional when the checkout has its own `.venv` and the model is cached or available in a sibling `drumform-v1` folder.
 
 ```json
 {
