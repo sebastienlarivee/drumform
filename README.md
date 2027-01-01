@@ -2,7 +2,7 @@
 
 **An open-source neural drum synthesizer.** Describe a sound, keep the seed fixed and turn the knobs to shape the same hit. Drumform makes kicks, snares, claps, hi-hats, cymbals and percussion as 44.1 kHz, 24-bit WAVs.
 
-[Try Studio in your browser](https://huggingface.co/spaces/sebastienlarivee/drumform) · [Run locally](#first-hit) · [Model weights](https://huggingface.co/sebastienlarivee/drumform-v1) · [Architecture](#architecture) · [Fine-tuning](training/README.md) · [MCP](mcp/README.md)
+[Try Studio in your browser](https://huggingface.co/spaces/sebastienlarivee/drumform) · [Open in Colab](https://colab.research.google.com/github/sebastienlarivee/drumform/blob/main/Drumform.ipynb) · [Run locally](#first-hit) · [Model weights](https://huggingface.co/sebastienlarivee/drumform-v1) · [Architecture](#architecture) · [Fine-tuning](training/README.md) · [MCP](mcp/README.md)
 
 **Sound on.** Every hit in this 58-second demo was made with Drumform.
 
@@ -10,7 +10,9 @@ https://github.com/user-attachments/assets/0d033ba3-341a-4c43-9fb6-efb9e38f66bc
 
 ## First hit
 
-In the [Hugging Face Space](https://huggingface.co/spaces/sebastienlarivee/drumform), pick an instrument and press **Space** to hear the example. Try *short papery snare in a small room*, then press **Enter**. Fresh renders use the shared ZeroGPU queue. If you hit the guest limit, sign in to Hugging Face or run locally. You can replay examples and saved takes without using GPU time.
+In the [Hugging Face Space](https://huggingface.co/spaces/sebastienlarivee/drumform), pick an instrument and press **Space** to hear the example. Try *short papery snare in a small room*, then press **Enter**. Fresh renders use the shared ZeroGPU queue. You can replay examples and saved takes without using GPU time.
+
+If you hit the Space limit, [open Drumform in Google Colab](https://colab.research.google.com/github/sebastienlarivee/drumform/blob/main/Drumform.ipynb) and choose **Runtime → Run all**. You can make a batch from a prompt, edit a hit in Studio right inside the notebook and save tagged WAVs. Colab has its own [usage limits](https://research.google.com/colaboratory/faq.html). Choose a GPU if available or use CPU. Download your sounds before the session ends.
 
 For the local app, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/). These commands start Studio on CPU.
 
