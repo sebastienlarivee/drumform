@@ -4,7 +4,7 @@
 
 Start with a folder of isolated kicks you have permission to use. Try a consistent small kit first. Reserve a few sounds for listening before training. Use a single drum type per adapter. The code uses the folder contents and selected instrument only. No captions or naming convention are required.
 
-Start from the [code checkout](../README.md#first-hit) and place your WAVs directly inside `my-kicks`. The first run downloads the public weights automatically. For offline use, [prefetch the bundle](../docs/model-format.md#locating-the-bundle) or set `DRUMFORM_MODEL_DIR`. Use new output paths for each run.
+Start from the [code checkout](../README.md#run-from-source) and place your WAVs directly inside `my-kicks`. The first run downloads the public weights automatically. For offline use, [prefetch the bundle](../docs/model-format.md#locating-the-bundle) or set `DRUMFORM_MODEL_DIR`. Use new output paths for each run.
 
 ```sh
 uv run --locked python training/finetune.py kick ./my-kicks kick-kit.safetensors --steps 100 --batch 4

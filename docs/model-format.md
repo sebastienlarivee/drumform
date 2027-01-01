@@ -2,9 +2,11 @@
 
 The `drumform` package contains the Python implementation. A separate `drumform-v1` folder holds the model. The engine reads JSON and SafeTensors from the bundle. It never imports Python from the model directory or unpickles a checkpoint.
 
+The [native app and plug-ins](../native/README.md) use a separate verified GGUF download. The setup steps below apply to the Python edition.
+
 ## Locating the bundle
 
-From the [source checkout](../README.md#first-hit), `uv run --locked drumform fetch` downloads the public weights without a login. Run `uv run --locked drumform --offline fetch` to verify a local copy and print its directory. The engine looks for an explicit `folder` argument or `--model-dir` first, then `DRUMFORM_MODEL_DIR`. An explicit path is authoritative. An incomplete local override raises an error.
+From the [source checkout](../README.md#run-from-source), `uv run --locked drumform fetch` downloads the public weights without a login. Run `uv run --locked drumform --offline fetch` to verify a local copy and print its directory. The engine looks for an explicit `folder` argument or `--model-dir` first, then `DRUMFORM_MODEL_DIR`. An explicit path is authoritative. An incomplete local override raises an error.
 
 With no override, a source checkout can use a sibling `drumform-v1` directory. Otherwise the [loader](../src/drumform/weights.py) uses the [pinned Hub revision](https://huggingface.co/sebastienlarivee/drumform-v1/tree/82954d8879a22158f3d300ffc2cbf0b4523b1cc8). A custom `Release` specifies the Hub repository ID, full 40-character commit and matching SHA-256 digest of `manifest.json`.
 

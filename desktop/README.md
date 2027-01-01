@@ -1,10 +1,12 @@
-# Drumform desktop window
+# Electron window for Python Studio
+
+For a standalone app or DAW plug-in that runs without Python, use the [Windows or Mac installer](../docs/install.md).
 
 The desktop window uses the local Studio interface. It adds a native file drag from the waveform, the operating system’s Save As dialog and a persistent drag folder. No frontend build is needed.
 
 ## Start
 
-Install [uv](https://docs.astral.sh/uv/) and Node.js 22.12 or newer. From the [Drumform checkout](../README.md#first-hit), create the Python environment and fetch the public weights before starting the window. For CUDA, replace the first command with `uv run --locked --no-default-groups --group cu126 drumform fetch`. Keep that environment in `.venv`.
+Install [uv](https://docs.astral.sh/uv/) and Node.js 22.12 or newer. From the [Drumform checkout](../README.md#run-from-source), create the Python environment and fetch the public weights before starting the window. For CUDA, replace the first command with `uv run --locked --no-default-groups --group cu126 drumform fetch`. Keep that environment in `.venv`.
 
 ```sh
 uv run --locked drumform fetch
@@ -26,7 +28,7 @@ An optional `--engine-command=PATH` switch accepts a trusted local JSON file con
 - The default WAV contains the prompt and generation settings. Disable metadata in Settings for plain audio. [Playing Studio](../docs/studio.md) covers recall and local take history.
 - The window uses an isolated, sandboxed renderer. The preload bridge handles saving, dragging the generated file and opening the drag folder. It provides no general filesystem or process API.
 
-The v1 desktop window runs from source. For a no-install preview, [try the Space](https://huggingface.co/spaces/sebastienlarivee/drumform). Native file dragging requires the desktop window.
+For a no-install preview, [try the Space](https://huggingface.co/spaces/sebastienlarivee/drumform). Both the Electron window and the native builds support dragging WAVs to the desktop.
 
 ## Application icon
 

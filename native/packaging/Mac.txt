@@ -1,0 +1,28 @@
+Drumform Studio  /  Apple Silicon preview
+
+macOS 13.3 or newer · Apple Silicon · Native arm64 DAW
+
+This developer build is ad hoc signed. The installer is unsigned and has not
+been notarized. macOS may block it. Use a trusted, signed distribution for
+normal installation. No Intel or Rosetta build is included.
+
+  Installer
+  The package installs the standalone app in Applications and the instruments
+  in the system Audio/Plug-Ins folders. Close your DAW before installing.
+  You can select components in Customize. The package requires an administrator.
+
+  Manual install for your user account
+  Choose the bundles you need. Keep each bundle intact. The tilde means your
+  home directory. Finder → Go → Go to Folder opens these locations.
+
+    DrumformStudio.app         ~/Applications/
+    DrumformStudio.vst3        ~/Library/Audio/Plug-Ins/VST3/
+    DrumformStudio.component   ~/Library/Audio/Plug-Ins/Components/
+
+Open the app or rescan instruments in the DAW. Choose Audio Unit for Logic or
+GarageBand and VST3 for a VST3 host. Remove the corresponding bundles to
+uninstall. Avoid duplicate installs across the system and user folders.
+
+The app and plug-ins share the model in
+
+    ~/Library/Application Support/Drumform/models/

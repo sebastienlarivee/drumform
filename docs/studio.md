@@ -1,12 +1,16 @@
 # Drumform Studio
 
-Studio runs the same Drumform v1 engine as the Python and command-line interfaces. The first hit uses an editable example. Click the waveform or press **Space** to hear it. Studio does not autoplay on launch.
+[Install the standalone app or DAW plug-in](install.md) or [start Python Studio](#python-studio). Both editions use Drumform v1. The first hit uses an editable example. Click the waveform or press **Space** to hear it. Studio does not autoplay on launch.
 
 [Try the hosted Space](https://huggingface.co/spaces/sebastienlarivee/drumform) to audition six examples or queue a new render. The Space uses shared GPU time and applies Live changes on release or after a pause. The controls below describe the local app.
 
-## Start locally
+## In a DAW
 
-Follow the [model setup](../README.md#first-hit) first. From the source checkout, run one of these commands.
+Add **Drumform Studio** to a MIDI track and use one instance per sound. Any MIDI note triggers the selected hit. The host may keep **Space** for transport. A new render plays on the next note after it finishes. Drag the lower-right grip to resize the editor or double-click it to reset. See [plug-in setup and saving](install.md#in-your-daw).
+
+## Python Studio
+
+Follow the [model setup](../README.md#run-from-source) first. From the source checkout, run one of these commands.
 
 **CPU**
 
@@ -54,17 +58,17 @@ The numeric targets can stay fixed while the new seed changes how the hit sounds
 
 Choose **Settings → Appearance** for Light, Dark or System. Studio remembers the theme on this device. The typefaces, icons and waveform display all work offline. System follows changes to the OS theme.
 
-To work with a [local MCP agent](../mcp/README.md), enable **Settings → Agents → Allow local agents** in one window. Close the dialog before asking for changes. Try asking the agent to shorten the selected snare at the same seed and put a variation on B. The original stays on A. Edits are silent unless the agent requests playback.
+To connect a [local MCP agent](../mcp/README.md), open the Python edition and enable **Settings → Agents → Allow local agents** in one window. Close the dialog before asking for changes. Try asking the agent to shorten the selected snare at the same seed and put a variation on B. The original stays on A. Edits are silent unless the agent requests playback.
 
 Access is off by default. While enabled, trusted programs running under your account can read the editor and take history, including prompts, play audio and add variations. Turn it off to disconnect the window. The MCP host controls independent generation and access to its configured export folders.
 
 ## History, files and privacy
 
-- Reopening Studio restores the last completed take, its lock choices and the selected bank. Tagged WAVs and preset JSON files also remember the locks.
-- Open **Takes** from the top right. Studio remembers whether the panel was visible on a wide window. It keeps 32 recent unstarred hits plus starred versions in local browser storage. Edits normally update the current row. Star a sound before continuing to keep that exact version. Editing a starred or recalled version creates a separate take. Click a miniature waveform to audition a row without switching. Unapplied drafts and undo history are temporary. Back up important sounds with **Save WAV**.
+- Reopening standalone Studio restores the last completed take. A DAW project stores the selected audio, settings and locks. Other plug-in takes last only for the current instance. Export any you want to keep.
+- Open **Takes** from the top right. Studio remembers whether the panel was visible on a wide window. Standalone Studio keeps recent takes and starred versions in its local data folder. Python Studio keeps them in browser storage. Edits normally update the current row. Star a sound before continuing to keep that exact version. Editing a starred or recalled version creates a separate take. Click a miniature waveform to audition a row without switching. Unapplied drafts and undo history are temporary. Back up important sounds with **Save WAV**.
 - By default Studio and the render and recall commands include the prompt, seed, model identifier, settings, proposed inputs and original audio digest in a `DFRM` RIFF chunk after the PCM data. Turn off **Include prompt and settings in WAVs** for plain audio, including drag exports, or pass `--plain-wav` on the CLI. The desktop drag folder persists because music projects may reference it.
 - Drag a tagged WAV or JSON preset into Studio, or use **Open WAV or preset**. Studio reads the recipe locally and sends the settings to the local engine. It does not use dropped audio as model input. A matching adapter must be installed first. Some audio editors strip custom WAV chunks. Keep a preset JSON for an independent copy of the recipe. Hold on to the WAV for exact playback across hardware and engine versions.
-- To load a [fine-tuned kit](../training/README.md), choose **Settings → Add kit**. Studio validates and copies the small SafeTensors adapter into its local kits directory on the engine host. It appears only for the matching instrument. Pass `--kits PATH` to select a different directory. The base model is Drumform v1.
+- To load a [fine-tuned kit](../training/README.md), choose **Settings → Add kit**. Studio validates and copies the small SafeTensors adapter into its local kits directory on the engine host. It appears only for the matching instrument. In the Python edition, pass `--kits PATH` to select a different directory. The base model is Drumform v1.
 
 ## Shortcuts
 

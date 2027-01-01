@@ -1,0 +1,36 @@
+Make a hit
+
+1. Open Drumform Studio. Select Download model if prompted.
+   The public v1 model is a 304 MiB download. Once it has been verified, you can
+   work offline. Initial setup and the first GPU render can take longer.
+
+2. Choose an instrument and try a prompt such as "tight papery snare".
+   Use Space to audition, Apply to update the same seed and New take to reroll.
+   Enable Live to hear edits. Lock individual knobs or use Freeze knobs.
+
+3. In a DAW, put Drumform Studio on an instrument track. Every MIDI note plays
+   the same hit at the original pitch. Velocity controls level. A new hit
+   takes effect on the next note, so a ringing voice can finish naturally.
+   Use one instance per sound. The host exposes Output for level automation.
+   Sound generation runs in the background and is not timed to the transport.
+   Drag the bottom right corner to resize. Double-click the grip to reset.
+   Some hosts restrict window size. Close the editor to remember its size.
+
+4. Save your DAW project after choosing a hit. The selected waveform, settings
+   and locks are stored with the instance. Saved audio plays without downloading
+   the model again. The plug-in's other takes are temporary. Use Save WAV or
+   drag the waveform to keep them. Dragged files are kept under Music/Drumform.
+
+MIDI and preview skip the quiet lead-in of each rendered hit. The original
+44.1 kHz, 24-bit WAV keeps its full lead-in. By default the WAV also contains
+your prompt and settings. Drop an exported Drumform WAV on Studio to reopen
+the recipe. Other WAVs cannot be edited this way.
+
+Studio uses public Drumform v1 and the drumform.cpp port. Precision
+differences across devices can change a fresh render slightly. Keep the WAV or
+project if you need the exact sound. The desktop MCP connection remains in
+the original Studio distribution.
+
+https://github.com/sebastienlarivee/drumform
+https://github.com/betweentwomidnights/drumform.cpp
+https://huggingface.co/thepatch/drumform-v1-GGUF

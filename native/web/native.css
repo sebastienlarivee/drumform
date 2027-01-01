@@ -1,0 +1,43 @@
+#native-model {
+  max-width: 350px;
+  height: fit-content;
+  min-height: 0;
+  inset: 0;
+  margin: auto;
+  padding: 26px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 16px 55px #0011222b;
+}
+#native-model h2 { margin: 0; font-size: 19px; font-weight: 700 }
+#native-model p { margin: 12px 0 20px; font-size: 14px; line-height: 1.5 }
+#native-model > div { display: flex; justify-content: flex-end; gap: 8px }
+#native-model button { height: 34px; padding: 0 14px; border-radius: 9px; font-weight: 650 }
+#native-model .get { background: #235774; color: #f1faff }
+#native-model progress { width: 100%; margin: 0 0 14px; accent-color: #397da5 }
+#native-model::backdrop { background: #05172866 }
+
+#resize-instrument {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  height: 23px;
+  width: 23px;
+  cursor: nwse-resize;
+  touch-action: none;
+  color: var(--faint);
+  border-radius: 8px 0 0;
+}
+#resize-instrument::before {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  opacity: .7;
+  background: linear-gradient(135deg,transparent 45%,currentColor 46% 53%,transparent 54% 69%,currentColor 70% 77%,transparent 78%);
+}
+#resize-instrument:is(:hover,:focus-visible,:active) { color: var(--ink) }

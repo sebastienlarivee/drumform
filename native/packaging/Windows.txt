@@ -1,0 +1,34 @@
+Drumform Studio  /  Windows x64 preview
+
+Windows 10 or 11 · x64 with AVX2 · WebView2 Evergreen
+A compatible Vulkan graphics driver enables GPU acceleration. CPU also works.
+
+Choose one way to try it. Close Studio and your DAW before installing an update.
+
+  Setup
+  Open the Windows installer and select Standalone, VST3 or both. Setup installs
+  for the current user. Start the app from the Start menu. Rescan plug-ins after
+  installation. The app and plug-in share the model.
+
+  Portable
+  Extract the ZIP, then open DrumformStudio.exe. To install the plug-in by hand,
+  copy the entire DrumformStudio.vst3 folder into the following location and
+  rescan in your DAW.
+
+    %LOCALAPPDATA%\Programs\Common\VST3
+
+  If your DAW only scans the system-wide VST3 folder, use the following location
+  instead. Windows may require administrator access. Keep only one installed copy.
+
+    C:\Program Files\Common Files\VST3
+
+The app uses WASAPI by default. DirectSound is available in audio preferences.
+In a DAW, the host handles the audio interface. The plug-in is an instrument.
+This build is unsigned. For a missing WebView2 runtime, use Microsoft’s
+Evergreen installer at https://developer.microsoft.com/microsoft-edge/webview2/
+
+Remove a Setup install in Windows Settings → Apps. Portable installs can be
+removed by deleting the extracted app and the copied plug-in. Your WAVs, model
+and standalone history stay in place. The shared data folder is
+
+    %LOCALAPPDATA%\Drumform

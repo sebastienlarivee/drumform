@@ -1,0 +1,106 @@
+name: Apple Silicon build
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Prepare pinned sources
+        run: |
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          npm ci --prefix native/web --ignore-scripts --no-audit --no-fund
+          python3 native/dependencies.py
+      - name: Build standalone, VST3 and Audio Unit
+        run: |
+          cmake -S native -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+          cmake --build build --parallel 3 --target studio-model studio-offline DrumformStudio-app DrumformStudio-vst3 DrumformStudio-au
+          ctest --test-dir build --output-on-failure
+      - name: Check bundles and ad hoc sign test binaries
+        run: |
+          cd build/out
+          for ext in app vst3 component; do
+            dir="DrumformStudio.$ext"
+            plutil -lint "$dir/Contents/Info.plist"
+            test "$(lipo -archs "$dir/Contents/MacOS/DrumformStudio")" = arm64
+            codesign --force --sign - --timestamp=none "$dir"
+            codesign --verify --strict "$dir"
+          done
+      - name: Audio Unit validation
+        run: |
+          folder="$HOME/Library/Audio/Plug-Ins/Components"
+          mkdir -p "$folder"
+          ditto build/out/DrumformStudio.component "$folder/DrumformStudio.component"
+          plutil -p "$folder/DrumformStudio.component/Contents/Info.plist"
+          nm -gU "$folder/DrumformStudio.component/Contents/MacOS/DrumformStudio" | grep DrumformStudio_Factory
+          # This is a fresh hosted VM. Wait for the copied AUv2 to be registered.
+          killall -u "$USER" AudioComponentRegistrar || true
+          for attempt in 1 2 3 4 5; do
+            auval -a > "$RUNNER_TEMP/components"
+            if grep 'DfS1' "$RUNNER_TEMP/components"; then break; fi
+            sleep 2
+          done
+          auval -v aumu DfS1 SLrv
+      - name: VST3 validation
+        run: |
+          cmake -S native/.deps/vst3sdk -B sdk -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF \
+            -DSMTG_ENABLE_VST3_HOSTING_EXAMPLES=ON -DSMTG_CREATE_PLUGIN_LINK=OFF
+          cmake --build sdk --parallel 3 --target validator
+          validator="$(find sdk -type f -name validator | head -1)"
+          test -x "$validator"
+          "$validator" "$PWD/build/out/DrumformStudio.vst3"
+      - name: Exercise native v1 engine with public weights
+        if: ${{ !cancelled() && hashFiles('build/studio-model') != '' }}
+        run: |
+          curl --fail --location --retry 2 --max-time 100 --proto '=https' -o "$RUNNER_TEMP/v1.gguf" https://huggingface.co/thepatch/drumform-v1-GGUF/resolve/main/drumform-v1-f16.gguf
+          echo "ddf2f2ddecc6408287614340207461eea67f7d27ff23c495751c82670ed2bb46  $RUNNER_TEMP/v1.gguf" | shasum -a 256 -c -
+          build/studio-model "$RUNNER_TEMP/v1.gguf" "$RUNNER_TEMP/hits" cpu quick
+      - name: Open the standalone Studio editor and render through WebKit
+        if: ${{ !cancelled() && hashFiles('build/studio-model') != '' }}
+        run: python3 native/tests/mac_ui.py build/out/DrumformStudio.app/Contents/MacOS/DrumformStudio "$RUNNER_TEMP/v1.gguf"
+      - name: Exercise the Audio Unit editor, MIDI and project recall
+        if: ${{ !cancelled() && hashFiles('build/out/DrumformStudio.component/Contents/MacOS/DrumformStudio') != '' }}
+        run: |
+          xcrun clang++ -std=c++17 -fobjc-arc -framework Cocoa -framework WebKit -framework AudioUnit -framework AudioToolbox native/tests/mac_host.mm -o "$RUNNER_TEMP/au-host"
+          export DRUMFORM_GGUF="$RUNNER_TEMP/v1.gguf"
+          export DRUMFORM_STUDIO_DIR="$RUNNER_TEMP/au-panel"
+          export DRUMFORM_STUDIO_TRACE=1
+          mkdir -p "$DRUMFORM_STUDIO_DIR"
+          echo '{"live":false,"volume":0}' > "$DRUMFORM_STUDIO_DIR/plugin.json"
+          "$RUNNER_TEMP/au-host"
+      - name: Reopen VST3 with a saved hit and no model
+        run: |
+          sdk_src="$PWD/native/.deps/vst3sdk"
+          libs="$(dirname "$(find sdk -name libsdk_hosting.a -type f | head -1)")"
+          xcrun clang++ -std=c++17 -DRELEASE=1 -I"$sdk_src" -x objective-c++ native/tests/vst_view.cpp \
+            -x c++ "$sdk_src/public.sdk/source/common/memorystream.cpp" -L"$libs" -lsdk_hosting -lsdk_common -lbase -lpluginterfaces \
+            -framework Cocoa -framework WebKit -framework CoreFoundation -o "$RUNNER_TEMP/vst-host"
+          export DRUMFORM_GGUF="$RUNNER_TEMP/absent.gguf"
+          export DRUMFORM_STUDIO_DIR="$RUNNER_TEMP/vst-panel"
+          export DRUMFORM_STUDIO_TRACE=1
+          mkdir -p "$DRUMFORM_STUDIO_DIR"
+          echo '{"volume":0}' > "$DRUMFORM_STUDIO_DIR/plugin.json"
+          "$RUNNER_TEMP/vst-host" "$PWD/build/out/DrumformStudio.vst3" "$RUNNER_TEMP/hits/kick.state"
+      - name: Package and validate installers
+        if: ${{ !cancelled() && hashFiles('build/out/DrumformStudio.app/Contents/MacOS/DrumformStudio') != '' }}
+        run: |
+          python3 native/tools/package.py --build build --dist dist
+          cd dist
+          shasum -a 256 *.zip *.pkg > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: DrumformStudio-mac
+          path: |
+            dist/*.zip
+            dist/*.pkg
+            dist/SHA256SUMS
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error

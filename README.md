@@ -2,7 +2,19 @@
 
 **An open-source neural drum synthesizer.** Describe a sound, keep the seed fixed and turn the knobs to shape the same hit. Drumform makes kicks, snares, claps, hi-hats, cymbals and percussion as 44.1 kHz, 24-bit WAVs.
 
-[Try Studio in your browser](https://huggingface.co/spaces/sebastienlarivee/drumform) · [Open in Colab](https://colab.research.google.com/github/sebastienlarivee/drumform/blob/main/Drumform.ipynb) · [Run locally](#first-hit) · [Model weights](https://huggingface.co/sebastienlarivee/drumform-v1) · [Architecture](#architecture) · [Fine-tuning](training/README.md) · [MCP](mcp/README.md)
+## Choose your setup
+
+| Where | Start here | What you get |
+| --- | --- | --- |
+| **Windows** | [Download Setup](https://github.com/sebastienlarivee/drumform/releases/download/studio-v1.0.0/DrumformStudio-Windows-Setup.exe) | Standalone app and VST3 · Windows 10/11 x64 with AVX2 |
+| **Mac** | [Download installer](https://github.com/sebastienlarivee/drumform/releases/download/studio-v1.0.0/DrumformStudio-macOS-arm64.pkg) | Standalone app, VST3 and Audio Unit · Apple Silicon, macOS 13.3+ |
+| **Browser** | [Try the demo](https://huggingface.co/spaces/sebastienlarivee/drumform) | Play examples immediately and generate on a shared GPU |
+| **Google Colab** | [Open notebook](https://colab.research.google.com/github/sebastienlarivee/drumform/blob/main/Drumform.ipynb) | Run Studio and download batches of WAVs on a Colab runtime |
+| **Python and agents** | [Run from source](#run-from-source) | Local Studio, [CLI](#command-line), [Python API](#python), [MCP](mcp/README.md) and [fine-tuning](training/README.md) |
+
+Choose the app, plug-ins or both during installation. They share a **304 MiB model download** and run without Python. The Windows build is unsigned. The Mac build hasn’t been notarized and macOS may block it.
+
+[Installation guide](docs/install.md) · [Portable ZIPs and checksums](https://github.com/sebastienlarivee/drumform/releases/tag/studio-v1.0.0) · [Model weights](https://huggingface.co/sebastienlarivee/drumform-v1) · [Architecture](#architecture)
 
 **Sound on.** Every hit in this 58-second demo was made with Drumform.
 
@@ -10,11 +22,24 @@ https://github.com/user-attachments/assets/0d033ba3-341a-4c43-9fb6-efb9e38f66bc
 
 ## First hit
 
-In the [Hugging Face Space](https://huggingface.co/spaces/sebastienlarivee/drumform), pick an instrument and press **Space** to hear the example. Try *short papery snare in a small room*, then press **Enter**. Fresh renders use the shared ZeroGPU queue. You can replay examples and saved takes without using GPU time.
+Choose **Snare**, type *short papery snare in a small room* and press **Enter**. Use **Space** to retrigger in Studio. Turn on **Live** and drag a dial to hear the same seed change.
 
-If you hit the Space limit, [open Drumform in Google Colab](https://colab.research.google.com/github/sebastienlarivee/drumform/blob/main/Drumform.ipynb) and choose **Runtime → Run all**. You can make a batch from a prompt, edit a hit in Studio right inside the notebook and save tagged WAVs. Colab has its own [usage limits](https://research.google.com/colaboratory/faq.html). Choose a GPU if available or use CPU. Download your sounds before the session ends.
+In your DAW, add **Drumform Studio** as an instrument. Any MIDI note plays the selected hit. Use one instance per drum. [Set up the plug-in](docs/install.md#in-your-daw).
 
-For the local app, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/). These commands start Studio on CPU.
+## Shape a sound
+
+[![Drumform Studio showing a snare, its waveform and the twelve Sound controls](docs/studio.png)](https://huggingface.co/spaces/sebastienlarivee/drumform)
+
+- **Live** previews edits as you drag. The local app can render continuously. On the Space, Live waits for you to release a dial or pause typing. Leave Live off to make several edits before pressing **Apply**.
+- **Prompt strength** sets the influence of the text. Turn **Prompt → knobs** down to zero to try another style without moving the starting controls.
+- **New take** rolls a fresh seed. Lock individual knobs or use **Freeze knobs** to carry their values across takes. **Set A** keeps a reference for comparison.
+- **Save WAV** embeds the prompt and settings by default. Drop a tagged Drumform WAV back into Studio to restore the recipe. Plain WAVs and files stripped of their metadata cannot restore settings. Turn off embedding when sharing audio without the prompt.
+
+See the [Studio guide](docs/studio.md) for tuning, timing, take history and shortcuts. The [native app and plug-ins](docs/install.md) support dragging a WAV straight to a sampler, DAW or folder.
+
+## Run from source
+
+For the Python edition, install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/). Use this setup for the API, training or [local agents](mcp/README.md). These commands start Studio on CPU.
 
 ```sh
 git clone https://github.com/sebastienlarivee/drumform.git
@@ -32,16 +57,7 @@ uv run --locked --no-default-groups --group cu126 drumform studio --device cuda 
 
 Keep the group flags on subsequent GPU commands. For another compatible PyTorch build, use a Python 3.11 or 3.12 environment with that build installed and run `python -m pip install -e .` there.
 
-## Shape a sound
-
-[![Drumform Studio showing a snare, its waveform and the twelve Sound controls](docs/studio.png)](https://huggingface.co/spaces/sebastienlarivee/drumform)
-
-- **Live** previews edits as you drag. The local app can render continuously. On the Space, Live waits for you to release a dial or pause typing. Leave Live off to make several edits before pressing **Apply**.
-- **Prompt strength** sets the influence of the text. Turn **Prompt → knobs** down to zero to try another style without moving the starting controls.
-- **New take** rolls a fresh seed. Lock individual knobs or use **Freeze knobs** to carry their values across takes. **Set A** keeps a reference for comparison.
-- **Save WAV** embeds the prompt and settings by default. Drop a tagged Drumform WAV back into Studio to restore the recipe. Plain WAVs and files stripped of their metadata cannot restore settings. Turn off embedding when sharing audio without the prompt.
-
-The [Studio guide](docs/studio.md) covers timing, tuning, fine edits, take history and shortcuts. The [desktop window](desktop/README.md) adds native drag into a sampler, DAW or folder. The optional [local MCP server](mcp/README.md) lets an agent audition variations privately and put a favorite on B for comparison.
+The optional [Electron window](desktop/README.md) adds native file dragging to Python Studio. For the C++ app and DAW plug-ins, see the [native build instructions](native/README.md).
 
 ## Architecture
 

@@ -12,7 +12,7 @@ The first request uses the optional Studio connection. The second works with the
 
 ## Install
 
-Use the [local engine](../README.md#first-hit) and Node.js 22.16 or newer. The hosted Space has no MCP endpoint. Run these commands from the checkout to prepare the offline worker. For CUDA, use `uv run --locked --no-default-groups --group cu126 drumform fetch` for the first command.
+Use the [local engine](../README.md#run-from-source) and Node.js 22.16 or newer. For control of a Studio window, start Python Studio in your browser or the [Electron window](../desktop/README.md). The native app, plug-ins, Space and Colab do not expose the agent connection. Run these commands from the checkout to prepare the offline worker. For CUDA, use `uv run --locked --no-default-groups --group cu126 drumform fetch` for the first command.
 
 ```sh
 uv run --locked drumform fetch

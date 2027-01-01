@@ -1,0 +1,3 @@
+.deps/
+*.gguf
+out/

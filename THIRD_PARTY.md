@@ -4,7 +4,8 @@ The [MIT license](LICENSE) covers the original Drumform code. The Python package
 
 | Use | Projects |
 | --- | --- |
-| Optional desktop window | [Electron](https://www.electronjs.org/), [Chromium](https://www.chromium.org/), [Node.js](https://nodejs.org/) |
+| Native app and DAW plug-ins | [drumform.cpp](https://github.com/betweentwomidnights/drumform.cpp), [ggml](https://github.com/ggml-org/ggml), [iPlug2](https://github.com/iPlug2/iPlug2), [VST3 SDK](https://github.com/steinbergmedia/vst3sdk). Full notices ship in `Licenses.txt` with each build. |
+| Optional Electron window | [Electron](https://www.electronjs.org/), [Chromium](https://www.chromium.org/), [Node.js](https://nodejs.org/) |
 | Inference and training | [PyTorch](https://pytorch.org/) |
 | Numerical processing | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [threadpoolctl](https://github.com/joblib/threadpoolctl) |
 | WAV I/O and resampling | [SoundFile](https://github.com/bastibe/python-soundfile), [libsndfile](https://github.com/libsndfile/libsndfile), [Python-SoXR](https://github.com/dofuuz/python-soxr), [libsoxr](https://sourceforge.net/projects/soxr/) |
