@@ -7,7 +7,7 @@ import subprocess
 
 
 HERE = Path(__file__).resolve().parent
-ENGINE = "a94345d2c1459cfdd89888aa020fc4f7c103b0b1"
+ENGINE = "be41cdb99e538b4ed94371ca4a94291d1a84704a"
 SDK = "3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96"
 
 
@@ -25,7 +25,7 @@ def repo(directory, slug, tag, commit, modules):
 
 
 def prepare(engine, sdk):
-    repo(engine, "betweentwomidnights/drumform.cpp", "v0.1.0", ENGINE, ["ggml", "plugin/vendor/iPlug2"])
+    repo(engine, "betweentwomidnights/drumform.cpp", "v0.2.0", ENGINE, ["ggml", "plugin/vendor/iPlug2"])
     repo(sdk, "steinbergmedia/vst3sdk", "v3.8.1_build_84", SDK, ["base", "pluginterfaces", "public.sdk", "cmake"])
     # iPlug2 looks for a specific SDK layout. Leave its placeholder README intact.
     folder = engine / "plugin/vendor/iPlug2/Dependencies/IPlug/VST3_SDK"

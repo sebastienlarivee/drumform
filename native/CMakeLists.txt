@@ -33,11 +33,6 @@ if(STUDIO_TESTS)
   set(DRUMFORM_BUILD_TOOLS ON CACHE BOOL "" FORCE)
 endif()
 add_subdirectory("${DRUMFORM_CPP}" engine)
-if(APPLE AND TARGET ggml-metal AND DRUMFORM_TRIM_SOURCE_PATHS)
-  # Upstream trims C and C++ paths. Include Metal's Objective-C units too.
-  target_compile_options(ggml-metal PRIVATE "-ffile-prefix-map=${DRUMFORM_CPP}=drumform.cpp")
-endif()
-include(tools/backend.cmake)
 
 add_library(studio STATIC src/Sound.cpp src/Model.cpp src/Measure.cpp src/Sampler.cpp src/Worker.cpp src/Session.cpp
   "${DRUMFORM_CPP}/plugin/Download.cpp" "${DRUMFORM_CPP}/plugin/Platform.cpp")

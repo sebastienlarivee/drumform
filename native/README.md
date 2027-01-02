@@ -75,7 +75,7 @@ This writes 13 sets of WAV, JSON and state fixtures. Pass `gpu` in place of `cpu
 
 ## Implementation
 
-The UI bundles [Studio](../src/drumform/studio/web) with [a small native bridge](web/entry.js). [Session](src/Session.cpp) handles editor requests and takes. [Worker](src/Worker.cpp) serializes generation on a background thread shared by plug-in instances of the same format in a process. It releases idle weights after three minutes. Unsupported GPU graph operations can be retried on CPU.
+The UI bundles [Studio](../src/drumform/studio/web) with [a small native bridge](web/entry.js). [Session](src/Session.cpp) handles editor requests and takes. [Worker](src/Worker.cpp) serializes generation on a background thread shared by plug-in instances of the same format in a process. It releases idle weights after three minutes. When the GPU lacks an operation, drumform.cpp moves to the CPU.
 
 [Sampler](src/Sampler.h) plays immutable PCM from fixed slots with 12 voices and fractional resampling. Existing voices can finish after a new hit arrives. The audio callback does no inference, file I/O, memory allocation or locking in the sampler. [Sound](src/Sound.cpp) validates and stores the exact WAV and metadata.
 

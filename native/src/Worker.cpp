@@ -1,6 +1,5 @@
 #include "Worker.h"
 #include "Trace.h"
-#include "BackendGuard.h"
 #include "adapter.h"
 #include "Download.h"
 #include "Platform.h"
@@ -236,19 +235,9 @@ void Worker::run() {
         else {
           trace("render");
           auto cancelled = [&]{return dest->closed || stop_;};
-          auto render = [&]{return model->render(job.body.at("settings"),kit.get(),cancelled);};
-          try {
-            reply.hit = render();
-          } catch (const UnsupportedOp& e) {
-            if (cpu || cancelled()) throw;
-            trace(e.what());
-            trace("retry on CPU");
-            model.reset();
-            cpu = true;
-            model = std::make_unique<Model>(plug::utf8(paths.model),"cpu");
-            if (cancelled()) continue;
-            reply.hit = render();
-          }
+          reply.hit = model->render(job.body.at("settings"),kit.get(),cancelled);
+          // The engine moves to the CPU when the GPU lacks an operation. Start there next time.
+          if (!cpu && model->backend().rfind("CPU",0) == 0) { cpu = true; trace("moved to the CPU"); }
         }
       } else throw std::runtime_error("Unknown operation");
     } catch (const std::exception& error) { reply.error = error.what(); }

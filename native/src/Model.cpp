@@ -4,9 +4,6 @@
 #include "engine.h"
 #include <chrono>
 #include <stdexcept>
-#if defined(_M_X64)
-#include <immintrin.h>
-#endif
 
 namespace studio {
 namespace {
@@ -81,24 +78,6 @@ struct Input {
     r.adapter = kit;
     validate(r);
   }
-
-  // drumform.cpp's public API doesn't expose plan-only requests yet.
-  Request prompt() const {
-    Request q;
-    q.instrument = Instrument(r.instrument);
-    q.prompt = text;
-    q.seed = r.seed;
-    q.amount = r.amount;
-    q.suggest = r.suggest;
-    q.hz = r.hz;
-    q.frozen = r.frozen != 0;
-    for (int i = 0; i < CONTROLS; ++i) {
-      q.held[i] = (r.held >> i) & 1;
-      q.knobs[i] = r.knobs[i];
-      q.base[i] = r.base[i];
-    }
-    return q;
-  }
 };
 
 Json describe(const Reader& reader, const Input& in, const Plan& plan) {
@@ -144,20 +123,10 @@ const std::string& Model::backend() const { return engine_->nets.backend(); }
 
 Json Model::plan(const Json& settings, const drumform_adapter* kit) {
   Input in(settings,kit);
-  auto& reader = engine_->reader;
-  return describe(reader,in,reader.plan(in.prompt()));
+  return describe(engine_->reader,in,engine_->plan(in.r));
 }
 
 Hit Model::render(const Json& settings, const drumform_adapter* kit, const std::function<bool()>& cancel) {
-#if defined(_M_X64)
-  // Long filter tails otherwise spend most of a live edit on subnormal values.
-  // This scope runs on the render worker. Preserve the caller's FP settings.
-  struct FloatMode {
-    const unsigned saved = _mm_getcsr();
-    FloatMode() { _mm_setcsr(saved | _MM_FLUSH_ZERO_ON | _MM_DENORMALS_ZERO_ON); }
-    ~FloatMode() { _mm_setcsr(saved); }
-  } mode;
-#endif
   const auto start = std::chrono::steady_clock::now();
   Input in(settings,kit);
   engine_->nets.cancelled = cancel;
